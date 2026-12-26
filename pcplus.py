@@ -74,7 +74,22 @@ def style(name, gender=""):
             "yapılan işlem normal haliyle aynı ve doğru olmalı. Kullanıcı üzgün ya da acil durumdaysa üslubu bırak.")
 
 
+def focus(app, minutes):
+    app.cfg["reminders"].append({"at": time.time() + minutes * 60, "text": "Odak süresi bitti, mola ver."})
+    app.save_settings()
+    running = os.popen("tasklist").read().lower()
+    found = [p for p in ("discord.exe", "steam.exe", "epicgameslauncher.exe", "telegram.exe") if p in running]
+    if found and app.confirm_always("Odak modu: şunlar kapatılsın mı?\n" + ", ".join(found)):
+        for p in found:
+            os.system(f"taskkill /IM {p} >nul 2>&1")  # zorlamadan kapat
+    return f"{minutes} dakikalık odak başladı."
+
+
 def command(app, t):
+    f = re.match(r"^(?:odak(?: modu)?\s*(\d+)?|(\d+)\s*(saat|dakika|dk) .*(?:çalışacağım|odaklanacağım))$", t)
+    if f:
+        n = int(f[1] or f[2] or 25)
+        return focus(app, max(1, min(1440, n * 60 if f[3] == "saat" else n)))
     g = re.match(r"^cinsiyet(?:im)? (erkek|kadın|yok)$", t)
     if g:
         app.cfg["gender"] = "" if g[1] == "yok" else g[1]
