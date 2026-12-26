@@ -97,6 +97,8 @@ DEFAULTS = {
     "reminders": [],
     "remote_enabled": False,
     "lan_transfer": False,
+    "personality": "normal",
+    "gender": "",
     "remote_code": "",
     "remote_relay": "https://ntfy.sh",
     "remote_allow_power": False,
@@ -738,6 +740,7 @@ class App(ctk.CTk):
             return "Önce Ayarlar'dan Groq anahtarını gir."
         sysmsg = ("Sen Karrivan adında, Windows bilgisayarda çalışan kişisel sesli asistansın. "
                   "Varsayılan olarak Türkçe, kısa ve net cevap ver. Bugün: " + datetime.date.today().isoformat() + ".")
+        sysmsg += pcplus.style(self.cfg.get("personality"), self.cfg.get("gender"))
         if self.cfg["memory"]:
             sysmsg += "\nKullanıcı hakkında bilinenler:\n- " + "\n- ".join(self.cfg["memory"])
         msgs = [{"role": "system", "content": sysmsg}] + (self.history[-12:] if hist else []) + [{"role": "user", "content": text}]

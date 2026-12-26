@@ -65,6 +65,8 @@ PAGES = [
         S("backup_model", "combo", "Yedek model", "Ana model hata verirse otomatik denenir.", options=["openai/gpt-oss-20b", "openai/gpt-oss-120b"]),
         S("stt_model", "combo", "Ses tanıma modeli", "Konuştuklarını yazıya çevirir. Turbo daha hızlı, v3 daha doğrudur.",
           options=["whisper-large-v3-turbo", "whisper-large-v3"], kw="whisper stt konuşma tanıma"),
+        S("personality", "choice", "Kişilik", "Yalnızca konuşma tarzını değiştirir.", choices=[("Normal", "normal"), ("Pasif", "pasif"), ("Agresif", "agresif"), ("Küfürcü", "küfürcü"), ("Anne gibi", "anne")]),
+        S("gender", "choice", "Cinsiyet (isteğe bağlı)", "Anne modunda oğlum ya da kızım diye seslenmesi için.", choices=[("Belirtme", ""), ("Erkek", "erkek"), ("Kadın", "kadın")]),
         S("language", "entry", "Konuşma dili", "İki harfli dil kodu: tr, en, de ...", width=80),
         S("translate_to", "entry", "Çeviri hedef dili", "'çevir: ...' ve 'panoyu çevir' komutları bu dile çevirir (örn. İngilizce).", width=160),
     ]),

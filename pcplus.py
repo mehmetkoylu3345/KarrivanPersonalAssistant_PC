@@ -60,7 +60,31 @@ def find_phone(app):
     return "Alarm isteği gönderildi. Telefonda “Telefonumu bul” açıksa birkaç saniyede çalar."
 
 
+def style(name, gender=""):
+    tone = {"pasif": "Sakin, çekingen ve yumuşak konuş; fikir dayatma.",
+            "agresif": "Sert, iğneleyici ve sabırsız konuş; hakaret ve küfür etme.",
+            "küfürcü": "Argo ve küfürlü, sert bir kanka gibi konuş (lan, ulan, kahretsin, hay ... gibi); cinsel, aileye, dine ya da kimliğe yönelik küfür ve aşağılama yok.",
+            "anne": "Şefkatli, sakin ve yumuşak bir anne gibi konuş: merak et, nazikçe hatırlat, gerektiğinde yemek ve uyku gibi şeyleri sor ama bunaltma."}.get(name)
+    child = {"erkek": "oğlum", "kadın": "kızım"}.get(gender)
+    if name == "anne":
+        tone += f" Kullanıcıya '{child}' diye seslen." if child else " 'Canım', 'yavrum' gibi seslen; cinsiyet varsayma."
+    if not tone:
+        return ""
+    return (" Üslup: " + tone + " Üslup yalnızca ifade biçimini etkiler: bilgiler, sayılar, uyarılar ve "
+            "yapılan işlem normal haliyle aynı ve doğru olmalı. Kullanıcı üzgün ya da acil durumdaysa üslubu bırak.")
+
+
 def command(app, t):
+    g = re.match(r"^cinsiyet(?:im)? (erkek|kadın|yok)$", t)
+    if g:
+        app.cfg["gender"] = "" if g[1] == "yok" else g[1]
+        app.save_settings()
+        return "Cinsiyet ayarı kaydedildi."
+    m = re.match(r"^kişilik (normal|pasif|agresif|küfürcü|anne)$", t)
+    if m:
+        app.cfg["personality"] = m[1]
+        app.save_settings()
+        return f"Kişilik: {m[1]}."
     if t in ("telefonumu bul", "telefonu bul"):
         return find_phone(app)
     backup = os.path.join(os.path.expanduser("~"), "Documents", "Karrivan-yedek.json")
