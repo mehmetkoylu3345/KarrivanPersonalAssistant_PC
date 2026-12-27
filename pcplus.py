@@ -190,7 +190,39 @@ def due_calls(app):
         json.dump(keep, f, ensure_ascii=False)
 
 
+STARTED = time.time()
+
+
+def session_summary(app):
+    today = time.strftime("%d.%m")
+    try:
+        with open(os.path.join(_dir(app), "islem.log"), encoding="utf-8") as f:
+            lines = [x for x in f.read().splitlines() if x.startswith(today) and "oturum özeti" not in x]
+    except OSError:
+        lines = []
+    minutes = int((time.time() - STARTED) / 60)
+    out = f"Bu oturum {minutes // 60} sa {minutes % 60} dk açık. Bugün {len(lines)} komut verdin."
+    if lines:
+        out += "\nSon işlemler:\n" + "\n".join(lines[-8:])
+    return out
+
+
+def write_video(app, kind, topic):
+    ask = ("3 farklı kısa video fikri ver; her birine başlık ve ilk 3 saniye için bir giriş cümlesi yaz." if kind == "fikri"
+           else "Bir video açıklaması ve 5 etiket yaz. Verilmeyen bilgiyi uydurma.")
+    try:
+        return app.chat_call([{"role": "system", "content": "Türkçe yaz. " + ask},
+                              {"role": "user", "content": topic}], app.cfg["model"], 0.7).strip()
+    except Exception as e:
+        return f"Hazırlanamadı: {e}"
+
+
 def command(app, t):
+    if t == "oturum özeti":
+        return session_summary(app)
+    v = re.match(r"^video (fikri|açıklaması)\s*[:,]?\s+(.+)$", t)
+    if v:
+        return write_video(app, v[1], v[2])
     if t in ("mini pencere", "küçük pencere"):
         import overlay
         app.ui(lambda: overlay.mini(app).open())
