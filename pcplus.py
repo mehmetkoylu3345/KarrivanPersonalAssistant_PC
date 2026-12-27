@@ -218,6 +218,9 @@ def write_video(app, kind, topic):
 
 
 def command(app, t):
+    if t == "obs" or t.startswith("obs "):
+        import obs
+        return obs.command(app, t)
     if t == "oturum özeti":
         return session_summary(app)
     v = re.match(r"^video (fikri|açıklaması)\s*[:,]?\s+(.+)$", t)

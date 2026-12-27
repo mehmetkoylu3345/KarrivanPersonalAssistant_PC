@@ -470,6 +470,12 @@ def execute(app, cmd, args):
                          timeout=60, verify=app.cfg.get("ssl_verify", True))
         r.raise_for_status()
         return True, json.dumps({"url": r.json()["attachment"]["url"], "name": newest.name})
+    if cmd == "obs":
+        text = str(args.get("text") or "")
+        if text.startswith("yayın başlat"):
+            return False, "Yayın yalnızca bilgisayar başında onayla başlatılır."
+        import obs
+        return True, obs.command(app, "obs " + text)
     if cmd == "get_file":
         relay = (app.cfg.get("remote_relay") or DEFAULT_RELAY).strip().rstrip("/")
         url = str(args.get("url") or "")

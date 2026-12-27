@@ -1,59 +1,129 @@
-# MEM-PC
+# Karrivan Personal Assistant (Windows)
 
-MEM Personal Assistant'ın Windows sürümü. Groq ile çalışır.
+Groq ile çalışan kişisel asistan. Komutu yazabilir ya da söyleyebilirsin.
 
 ## Kurulum (telefondan)
-1. GitHub'da yeni repo aç (ör. MEM-PC).
-2. `main.py`, `requirements.txt`, `README.md` dosyalarını yükle.
-3. "Create new file" ile `.github/workflows/build.yml` adlı dosya oluştur, `build.yml` içeriğini yapıştır.
-4. Actions bitince Releases sayfasından `MEM-PC.exe` dosyasını indir.
 
-## Bilgisayarda
-- İlk açılışta Ayarlar'dan Groq anahtarını gir.
-- Varsayılan kısayol: Ctrl+Alt+M (başlat/durdur).
-- Türkçe sesli okuma için Windows'a Türkçe ses ekle: Ayarlar > Zaman ve dil > Konuşma.
-- Ayarlar ve sohbet: %APPDATA%\MEM-PC
+1. Depoya bütün `.py` dosyalarını, `requirements.txt`, `karrivan.ico` ve `README.md`'yi yükle.
+2. Derleme ayarı `.github/workflows/build.yml` dosyasıdır.
+3. Actions bitince Releases sayfasından `Karrivan.exe`'yi indir.
+4. İlk açılışta Ayarlar'dan Groq anahtarını gir.
 
-## Yeni özellikler
-- **Dikte:** "dikte başlat" de, konuştuklarını açık pencereye yazar. "yeni satır", "geri al", "dikte bitir". Tek seferlik: "yaz: merhaba". En rahatı Ayarlar'da "hep dinle" modu.
-- **Hatırlatıcı:** "10 dakika sonra su içmemi hatırlat", "saat 15:30'da toplantıyı hatırlat", "5 dakika zamanlayıcı kur", "alarm kur saat 7:00", "pomodoro başlat", "hatırlatıcıları göster / iptal et". Uygulama kapalıyken dolanlar açılınca bildirilir.
-- **Program kapatma:** "Chrome'u kapat" (nazikçe), "Not defterini zorla kapat". Ayrıca "masaüstünü göster", "tüm pencereleri küçült", "pencereyi kapat". Listede olmayan programı Ayarlar > Programlarım'a `isim=komut` olarak ekle.
-- **Sistem bilgisi:** "pil kaç", "ram kullanımı", "işlemci", "disk durumu", "ip adresim", "sistem bilgisi".
-- **Dosya bulma:** "masaüstünde fatura dosyasını bul", sonra "1. aç", "1. özetle", "dosyanın klasörünü aç". "son indirilen dosyayı aç".
-- **Dosya özetleme:** "Dosya özetle" düğmesi ya da "dosyayı özetle" komutu. txt, pdf, docx ve metin dosyaları. Uzun dosyalarda ilk 12.000 karakter özetlenir.
+Ayarlar ve sohbet `%APPDATA%\MEM-PC` klasöründe durur.
 
-## Ek özellikler
-- **Medya:** "müziği duraklat", "sonraki şarkı", "önceki şarkı".
-- **Hava durumu:** Ayarlar'dan şehri seç. "hava nasıl", "yarın hava nasıl olacak", "Ankara hava durumu". Anahtar gerekmez (Open-Meteo).
-- **Günlük:** "günlüğe yaz: ...", "günlüğü oku". Dosya: Belgeler\MEM\gunluk.txt
-- **Harcama defteri:** "harcama: 150 market", "market için 85,50 lira harcadım", "bugün ne kadar harcadım", "bu ay harcamalarım", "son harcamayı sil". Dosya: Belgeler\MEM\harcamalar.csv (Excel'de açılır).
-- **Namaz vakitleri:** Ayarlar'dan şehir ve ülke seç. "namaz vakitleri", "akşam ezanı ne zaman". İstersen "Namaz vakti uyarıları"nı aç (Diyanet takvimi, aladhan.com).
+## Kısayollar
 
-## Telefondan bilgisayarı yönetme
-1. PC: Ayarlar > Telefon bağlantısı > "Telefondan yönetime izin ver" anahtarını aç ve Kaydet. Ekrandaki 25 karakterlik kodu not al.
-2. Telefon: ⚙ Ayarlar > BİLGİSAYAR > Bilgisayarım > kodu gir > "Bağla ve dene".
-3. Sesle de çalışır: "bilgisayarı kilitle", "bilgisayarda müziği duraklat", "bilgisayarı kapat" (telefon onay sorar).
+| Tuş | Ne yapar |
+|---|---|
+| Ctrl+Alt+M | Sesli komutu başlat / durdur (değiştirilebilir) |
+| Ctrl+Alt+K | Küçük asistan penceresi |
+| Ctrl+1…9, Esc | Ayarlar penceresinde sayfa geç / kapat |
 
-Güvenlik:
-- Komutlar kodtan türetilen anahtarla AES-GCM ile şifrelenir. Aktarım sunucusu (varsayılan ntfy.sh) yalnızca şifreli metin görür.
-- Kodu şifre gibi sakla. Yeni kod üretirsen eski telefon bağlantısı çalışmaz.
-- Yalnızca izinli komutlar çalışır (kilitle, ses, medya, program aç/kapat, adres aç, mesaj, pano, dosya ara, durum). Rastgele komut ya da tuş yazdırma yoktur.
-- Kapat / yeniden başlat / uyut PC'de varsayılan olarak KAPALI. Ayarlar'dan ayrıca açman gerekir.
-- Telefonun saati doğru olmalı (±5 dk), yoksa komutlar reddedilir.
+## Ne yapabilir, ne demelisin
 
-## Ekran ajanı (deneysel)
-Fareyi ve klavyeyi kendisi kullanarak görev yapar. Windows arayüz öğelerinin adlarını okur, yapay zekâ her adımda tek hareket seçer.
-- Aç: Ayarlar > Ekran ajanı > "Ekran ajanını aç". Telefondan kullanmak için "Telefondan görev verilebilsin" de aç.
-- PC'de: "ajan: Chrome'da yarınki hava durumuna bak". Telefonda: ⚙ Ayarlar > BİLGİSAYAR > Bilgisayarım > "Bilgisayarda görev yaptır…" ya da sesle "bilgisayarda Chrome'u açıp hava durumuna bak".
-- Durdurma: fareyi sol üst köşeye götür, Ctrl+Alt+X, "ajanı durdur" ya da telefonda "Ajanı durdur".
-- Güvenlik: şifre/kart alanlarına yazmaz, terminal/PowerShell/Çalıştır kullanmaz. Gönder/sil/öde gibi adımlarda PC'de onay sorar. Telefondan başlatılan görevlerde bu adımlarda durur.
-- Ekrandaki öğe adları Groq'a gider. "Görsel mod" açılırsa ekran görüntüsü de gider; model adı Ayarlar'dan değiştirilebilir.
-- Arayüz öğeleri okunamazsa (bazı uygulamalar, oyunlar) görsel modu aç.
+### Bilgisayar kontrolü
 
-## Güvenlik özeti
-- Groq anahtarı ve telefon kodu Windows DPAPI ile şifreli saklanır. Yedek dosyası bunları içermez.
-- Ayarlar atomik yazılır; bozulursa `.bak` yedeğinden kurtarılır.
-- Uzaktan komutlar: şifreli, tekrar oynatmaya karşı korumalı, dakikada 30 komut sınırlı, `remote.log` ile kayıt altında.
-- Dosya açarken programları (.exe, .bat, .lnk ...) çalıştırma Ayarlar'dan seçilir (varsayılan açık). Kapatırsan bu türler yalnızca klasörde gösterilir.
-- Bağımlılıklar ve GitHub eylemleri sabitlendi. Her yayında `MEM-PC.exe.sha256` dosyası vardır.
-- Ayrıntılar ve bilinen sınırlar: GUVENLIK_RAPORU.md
+| Komut | Ne yapar |
+|---|---|
+| `chrome aç / chrome kapat` | Program açar ya da kapatır (Başlat menüsünde de arar) |
+| `sesi aç / sesi kıs / sesi kapat` | Ses |
+| `müziği duraklat, sonraki şarkı` | Medya |
+| `bilgisayarı kilitle / uyut / kapat / yeniden başlat` | Güç (kapatma onay ister) |
+| `masaüstünü göster, pencereyi kapat` | Pencereler |
+| `pil kaç, ram kullanımı, disk durumu, ip adresim` | Sistem bilgisi |
+
+### Yazı ve dosya
+
+| Komut | Ne yapar |
+|---|---|
+| `dikte başlat … dikte bitir` | Konuştuğunu açık pencereye yazar |
+| `yaz: merhaba` | Tek seferlik yazma |
+| `masaüstünde fatura dosyasını bul` | Arar; sonra `1. aç`, `1. özetle` |
+| `dosyayı özetle` | txt, pdf, docx özeti |
+| `çevir: … / panoyu çevir` | Çeviri |
+| `metni düzelt` | Kopyaladığın metni düzeltir |
+| `toplantı notu çıkar` | Kopyaladığın dökümden not |
+| `eposta yaz toplantı ertelendi` | Taslak açar, göndermez |
+
+### Planlama
+
+| Komut | Ne yapar |
+|---|---|
+| `10 dakika sonra su içmemi hatırlat` | Hatırlatıcı |
+| `takvime ekle 30.12 15:00 diş / takvim / takvimden sil 1` | Yerel takvim |
+| `pomodoro başlat / odak 45` | Çalışma süresi |
+| `sabah özeti` | Tarih, hava, namaz, hatırlatıcılar |
+| `hava nasıl, namaz vakitleri` | Şehir ayarlardan seçilir |
+| `alışveriş listesine süt ekle / listeler` | Listeler |
+| `harcama: 150 market / bu ay harcamalarım` | Masraf defteri |
+| `günlüğe yaz: … / günlüğü oku` | Günlük |
+| `hatırla … / neler hatırlıyorsun` | Hafıza |
+
+### Otomasyon
+
+| Komut | Ne yapar |
+|---|---|
+| `rutin ekle işe başla: chrome, not defteri` | Rutin tanımlar; adını söyleyince çalışır |
+| `rutin zamanla işe başla 09:00` | Her gün çalıştırır |
+| `rutinler / rutin sil işe başla` | Liste ve silme |
+| `telefonumu bul` | Telefonda alarm çalar |
+| `telefonu ara: yemek hazır` | Telefonu arar |
+| `19:00 e-posta taslağı hazırla` | Saatinde telefonu arayıp onay ister |
+
+### Asistan ayarları
+
+| Komut | Ne yapar |
+|---|---|
+| `kişilik normal / pasif / agresif / küfürcü / anne` | Konuşma tarzı |
+| `cinsiyet erkek / kadın / yok` | Anne modunda hitap |
+| `yerel model llama3.2 / yerel model kapat` | Ollama ile internetsiz sohbet (Groq anahtarı kayıtlı kalmalı) |
+| `oturum özeti` | Açık kalma süresi ve bugünkü komutlar |
+| `işlem günlüğü / işlem günlüğünü temizle` | Komut geçmişi |
+| `ayar yedeği al / ayar yedeğini yükle` | Belgeler klasörüne yedek |
+| `güncelleme kontrol` | Yeni sürüm |
+| `video fikri: … / video açıklaması: …` | İçerik yazımı |
+
+## Telefondan yönetme
+
+1. Bilgisayar: Ayarlar → Telefon bağlantısı → izni aç, Kaydet, kodu not al.
+2. Telefon: Ayarlar → Bilgisayarım → kodu gir → **Bağla ve dene**.
+3. Menüden pano, dosya gönderme/alma, hafıza ve liste eşitleme, OBS kumandası kullanılır.
+
+Dosya gönderme 2 MB'a kadardır. İki tarafta "Wi-Fi ile dosya" açıksa aynı ağda telefondan bilgisayara 30 MB olur. Bilgisayardan alınacak dosyayı `İndirilenler\Karrivan\Gonder` klasörüne koy.
+
+Güvenlik: komutlar şifrelenir; eşleşme kodunu şifre gibi sakla.
+
+## OBS kontrolü
+
+### Kurulum (bir kez)
+
+1. [OBS Studio](https://obsproject.com) 28 veya daha yeni bir sürüm kur (WebSocket içinde gelir).
+2. OBS'te **Araçlar → WebSocket Sunucu Ayarları**'nı aç.
+3. **WebSocket sunucusunu etkinleştir** kutusunu işaretle. **Kimlik doğrulama** açık kalsın.
+4. Port 4455 kalabilir. **Uygula → Tamam**.
+5. Karrivan şifreyi ve portu OBS'in ayar dosyasından kendisi okur; bir yere yazman gerekmez.
+6. OBS açıkken Karrivan'da `obs durum` yazıp bağlantıyı dene.
+
+Mikrofon komutu için OBS'te **Ayarlar → Ses → Mikrofon/Yardımcı Ses** seçili olmalı.
+
+### Komutlar
+
+| Komut | Ne yapar |
+|---|---|
+| `obs durum` | Kayıt ve yayın açık mı |
+| `obs sahneler` | Sahneleri listeler |
+| `obs sahne <ad>` | Sahne değiştirir |
+| `obs kayıt başlat` / `obs kayıt durdur` | Kayıt |
+| `obs mikrofon` | Mikrofonu açar / kapatır |
+| `obs yayın başlat` / `obs yayın durdur` | Yayın (başlatma onay ister) |
+
+Telefondan: bilgisayar menüsü → **OBS kumandası**. Telefondan yayın başlatılamaz.
+
+### Kick ve YouTube
+
+OBS'te **Ayarlar → Yayın** bölümünden platformunu seç ve yayın anahtarını gir. Yayın anahtarını kimseyle paylaşma ve ekranda gösterme. OBS'in yerleşik ayarı tek bir hedefe yayın yapar; iki platforma aynı anda yayın için ek bir eklenti gerekir ve platform kurallarını kontrol etmelisin.
+
+### Sorun olursa
+
+- *Bağlanılamadı:* OBS açık mı, sunucu etkin mi kontrol et.
+- *Şifre kabul edilmedi:* WebSocket ayarında **Uygula**'ya basıp OBS'i yeniden başlat.
