@@ -93,6 +93,18 @@ Dosya gönderme 2 MB'a kadardır. İki tarafta "Wi-Fi ile dosya" açıksa aynı 
 
 Güvenlik: komutlar şifrelenir; eşleşme kodunu şifre gibi sakla.
 
+## Yayın komutları
+
+| Komut | Ne yapar |
+|---|---|
+| `mola veriyorum` / `molaya çıkıyorum` | Mikrofonu kapatır, adında "mola" geçen sahneye geçer |
+| `döndüm` / `mola bitti` | Eski sahne ve mikrofon durumuna döner |
+| `işaretle` | Kayıt/yayın süresini `Belgeler\Karrivan-isaretler.txt` dosyasına yazar |
+| `yayına hazırlan` | "başla" sahnesine geçer, mikrofonu kontrol eder, `yayın` rutinini çalıştırır |
+| `yayın sağlığı aç` / `kapat` | Kare düşmesi ya da yüksek işlemci kullanımında uyarır |
+| `efekt alkış` / `efektler` | `Belgeler\Karrivan\Sesler` klasöründeki `.wav` dosyasını çalar |
+| `klip al` | OBS tekrar tamponunu kaydeder (Ayarlar → Çıkış'ta açık ve başlatılmış olmalı) |
+
 ## OBS kontrolü
 
 ### Kurulum (bir kez)

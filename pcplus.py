@@ -218,6 +218,23 @@ def write_video(app, kind, topic):
 
 
 def command(app, t):
+    if t == "yayına hazırlan":
+        t = "obs hazırlan"
+    if t in ("yayın sağlığı aç", "yayın sağlığı kapat"):
+        import obs
+        return obs.health(app, t.endswith("aç"))
+    if t == "efektler" or t.startswith("efekt "):
+        import obs
+        return obs.effect(t[6:].strip())
+    short = {"mola veriyorum": "mola", "molaya çıkıyorum": "mola", "döndüm": "döndüm", "mola bitti": "döndüm",
+             "molayı bitir": "döndüm", "işaretle": "işaretle", "klip işaretle": "işaretle", "klip al": "klip al"}.get(t)
+    if short:
+        t = "obs " + short
+    if t.startswith(("youtube ", "kick sohbet ", "anket ", "çekiliş ")) or t == "sohbet durdur":
+        import streamchat
+        out = streamchat.command(app, t)
+        if out:
+            return out
     if t == "obs" or t.startswith("obs "):
         import obs
         return obs.command(app, t)
