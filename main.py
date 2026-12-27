@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Karrivan Personal Assistant - Windows sürümü"""
+import overlay
 import pcplus
 import os, sys, io, re, json, time, wave, queue, ctypes, datetime, threading, webbrowser, subprocess, traceback, html, socket, zipfile
 
@@ -453,6 +454,7 @@ class App(ctk.CTk):
 
     def add_msg(self, who, text):
         def f():
+            overlay.mirror(self, who, text)
             self.chat.configure(state="normal")
             self.chat.insert("end", f"{who}: {text}\n\n")
             self.chat.configure(state="disabled")
@@ -551,6 +553,7 @@ class App(ctk.CTk):
             pass
         try:
             keyboard.add_hotkey(self.cfg["hotkey"], self.toggle_record)
+            keyboard.add_hotkey("ctrl+alt+k", lambda: self.ui(lambda: overlay.toggle(self)))
         except Exception as e:
             self.add_msg("Sistem", f"Kısayol atanamadı ({self.cfg['hotkey']}): {e}")
 

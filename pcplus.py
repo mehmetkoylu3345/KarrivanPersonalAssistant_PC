@@ -138,7 +138,76 @@ def calendar(app, t):
                      for n, e in enumerate(events, 1)) or "Takvim boş."
 
 
+def send_phone(app, payload):
+    code = "".join(c for c in str(app.cfg.get("remote_code", "")).upper() if c.isalnum())
+    sha = lambda s: hashlib.sha256(s.encode()).digest()
+    nonce = os.urandom(12)
+    body = base64.b64encode(nonce + AESGCM(sha("findkey" + code)).encrypt(nonce, payload.encode(), None))
+    relay = (app.cfg.get("remote_relay") or "https://ntfy.sh").strip().rstrip("/")
+    requests.post(f"{relay}/kfind{sha('find' + code)[:16].hex()}", data=body, timeout=15).raise_for_status()
+
+
+def call_task(app, at, job):
+    if not app.cfg.get("remote_code"):
+        return "Önce telefonu eşleştir."
+    kind = ("mail" if re.search(r"e-?posta|mail", job) else "whatsapp" if "whatsapp" in job
+            else "sms" if "sms" in job else "info")
+    try:
+        text = app.chat_call([{"role": "system", "content": "İstenen metni Türkçe ve kısa yaz. E-postaysa ilk satır 'Konu: ...' olsun. Uydurma. Yalnızca metni yaz."},
+                              {"role": "user", "content": job}], app.cfg["model"], 0.4).strip()[:1500]
+    except Exception:
+        text = job
+    path = os.path.join(_dir(app), "calls.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            items = json.load(f)
+    except (OSError, ValueError):
+        items = []
+    when = datetime.datetime.combine(datetime.date.today(), datetime.time(*map(int, at.split(":"))))
+    if when <= datetime.datetime.now():
+        when += datetime.timedelta(days=1)
+    items.append({"at": when.timestamp(), "type": kind, "text": text})
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(items, f, ensure_ascii=False)
+    return f"Saat {at}'te telefonun aranacak (Karrivan açık kalmalı):\n{text}"
+
+
+def due_calls(app):
+    path = os.path.join(_dir(app), "calls.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            items = json.load(f)
+    except (OSError, ValueError):
+        return
+    now = time.time()
+    keep = [i for i in items if i["at"] > now]
+    if len(keep) == len(items):
+        return
+    for i in items:
+        if i["at"] <= now and now - i["at"] < 600:
+            send_phone(app, json.dumps({"t": int(now), "type": i["type"], "text": i["text"]}, ensure_ascii=False))
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(keep, f, ensure_ascii=False)
+
+
 def command(app, t):
+    if t in ("mini pencere", "küçük pencere"):
+        import overlay
+        app.ui(lambda: overlay.mini(app).open())
+        return "Küçük pencere açıldı."
+    n = re.match(r"^telefonu(?:mu)? ara(?:\s*[:,]\s*(.+))?$", t)
+    if n:
+        if not app.cfg.get("remote_code"):
+            return "Önce telefonu eşleştir."
+        try:
+            send_phone(app, json.dumps({"t": int(time.time()), "type": "info",
+                                        "text": (n[1] or "Bilgisayardan seni arıyorum.")[:1000]}, ensure_ascii=False))
+        except Exception:
+            return "Telefona ulaşılamadı."
+        return "Arama isteği gönderildi."
+    c = re.match(r"^(?:saat )?([01]?\d|2[0-3])[:. ]([0-5]\d)(?:'?[dt]?[ae])? (.*(?:tasla|mesaj|ara beni|beni ara|sor).*)$", t)
+    if c:
+        return call_task(app, f"{int(c[1]):02d}:{c[2]}", c[3])
     if t in ("metni düzelt", "panoyu düzelt"):
         return clip_task(app, "Metnin yazım ve dil bilgisi hatalarını düzelt. Anlamı ve üslubu koru. Yalnızca düzeltilmiş metni yaz.", "Düzeltildi")
     if t == "toplantı notu çıkar":
@@ -220,6 +289,7 @@ def _loop(app):
                 if at == now and (name, today) not in ran:
                     ran.add((name, today))
                     say(app.routine_command(name) or f"“{name}” adlı rutin bulunamadı.")
+            due_calls(app)
             p = _Power()
             low = bool(ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(p))) and p.ac == 0 and p.percent <= 20
             full = shutil.disk_usage(os.path.expanduser("~")).free < 5 * 1024 ** 3
