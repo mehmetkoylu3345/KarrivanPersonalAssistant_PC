@@ -98,6 +98,7 @@ DEFAULTS = {
     "remote_enabled": False,
     "lan_transfer": False,
     "personality": "normal",
+    "local_model": "",
     "gender": "",
     "remote_code": "",
     "remote_relay": "https://ntfy.sh",
@@ -729,6 +730,12 @@ class App(ctk.CTk):
         self.deliver(reply, say)
 
     def chat_call(self, msgs, model, temperature=0.6):
+        local = self.cfg.get("local_model")
+        if local:  # veri bilgisayardan çıkmaz
+            r = requests.post("http://127.0.0.1:11434/v1/chat/completions",
+                              json={"model": local, "messages": msgs}, timeout=180)
+            r.raise_for_status()
+            return r.json()["choices"][0]["message"]["content"]
         r = requests.post(CHAT_URL, headers={"Authorization": "Bearer " + self.cfg["groq_key"]},
                           json={"model": model, "messages": msgs, "temperature": temperature}, timeout=60, verify=self.cfg.get("ssl_verify", True))
         if r.status_code != 200:

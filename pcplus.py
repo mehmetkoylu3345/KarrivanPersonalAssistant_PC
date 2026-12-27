@@ -1,6 +1,7 @@
 """Güncelleme bildirimi, ayar yedeği, zamanlı rutinler, pil/disk uyarısı."""
 import base64
 import ctypes
+import datetime
 import hashlib
 import json
 import os
@@ -85,7 +86,70 @@ def focus(app, minutes):
     return f"{minutes} dakikalık odak başladı."
 
 
+def clip_task(app, instruction, done):
+    import pyperclip
+    text = str(pyperclip.paste() or "").strip()
+    if not text:
+        return "Önce metni kopyala."
+    if len(text) > 8000:
+        return "Metin çok uzun (en çok 8000 karakter)."
+    try:
+        out = app.chat_call([{"role": "system", "content": instruction}, {"role": "user", "content": text}],
+                            app.cfg["model"], 0.2).strip()
+    except Exception as e:
+        return f"Yapılamadı: {e}"
+    pyperclip.copy(out)
+    return f"{done} (panoya kopyalandı):\n{out}"
+
+
+def calendar(app, t):
+    path = os.path.join(_dir(app), "calendar.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            events = json.load(f)
+    except (OSError, ValueError):
+        events = []
+    add = re.match(r"^takvime ekle (\d{1,2})[./](\d{1,2}) (\d{1,2})[:.](\d{2}) (.+)$", t)
+    rem = re.match(r"^takvimden sil (\d+)$", t)
+    now = datetime.datetime.now()
+    if add:
+        d, mo, h, mi = (int(x) for x in add.groups()[:4])
+        try:
+            when = datetime.datetime(now.year, mo, d, h, mi)
+            if when < now:
+                when = when.replace(year=now.year + 1)
+        except ValueError:
+            return "Tarih ya da saat geçersiz."
+        events.append({"at": when.timestamp(), "text": add[5]})
+        app.cfg["reminders"].append({"at": when.timestamp(), "text": add[5]})
+        app.save_settings()
+    events = sorted((e for e in events if e["at"] > now.timestamp() - 86400), key=lambda e: e["at"])
+    if rem:
+        i = int(rem[1]) - 1
+        if not 0 <= i < len(events):
+            return "O numarada kayıt yok."
+        gone = events.pop(i)
+        app.cfg["reminders"] = [r for r in app.cfg["reminders"]
+                                if (r.get("at"), r.get("text")) != (gone["at"], gone["text"])]
+        app.save_settings()
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(events, f, ensure_ascii=False)
+    return "\n".join(f"{n}. {datetime.datetime.fromtimestamp(e['at']):%d.%m.%Y %H:%M} {e['text']}"
+                     for n, e in enumerate(events, 1)) or "Takvim boş."
+
+
 def command(app, t):
+    if t in ("metni düzelt", "panoyu düzelt"):
+        return clip_task(app, "Metnin yazım ve dil bilgisi hatalarını düzelt. Anlamı ve üslubu koru. Yalnızca düzeltilmiş metni yaz.", "Düzeltildi")
+    if t == "toplantı notu çıkar":
+        return clip_task(app, "Toplantı dökümünden Türkçe not çıkar: kararlar, yapılacaklar (kim, ne zaman), açık konular. Metinde olmayanı uydurma.", "Toplantı notu")
+    if t == "takvim" or t.startswith(("takvime ekle ", "takvimden sil ")):
+        return calendar(app, t)
+    m = re.match(r"^yerel model (\S+)$", t)
+    if m:
+        app.cfg["local_model"] = "" if m[1] == "kapat" else m[1]
+        app.save_settings()
+        return "İnternet modeline dönüldü." if m[1] == "kapat" else f"Sohbet artık bu bilgisayardaki {m[1]} ile (Ollama açık olmalı)."
     f = re.match(r"^(?:odak(?: modu)?\s*(\d+)?|(\d+)\s*(saat|dakika|dk) .*(?:çalışacağım|odaklanacağım))$", t)
     if f:
         n = int(f[1] or f[2] or 25)
