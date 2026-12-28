@@ -105,6 +105,17 @@ Güvenlik: komutlar şifrelenir; eşleşme kodunu şifre gibi sakla.
 | `efekt alkış` / `efektler` | `Belgeler\Karrivan\Sesler` klasöründeki `.wav` dosyasını çalar |
 | `klip al` | OBS tekrar tamponunu kaydeder (Ayarlar → Çıkış'ta açık ve başlatılmış olmalı) |
 
+## Yayıncı araçları
+
+Yayın açılınca başlık/kategori hatırlatması, yayında her saat su ve mola hatırlatması kendiliğinden gelir (OBS WebSocket açık olmalı).
+
+| Komut | Ne yapar |
+|---|---|
+| `bölüm listesi` | `işaretle` kayıtlarından YouTube zaman damgaları (panoya) |
+| `seri gta 6 %90` / `seriler` | Bölüm sayar, sonraki başlığı önerir |
+| `karakter notu: …` / `karakterim ne yapmıştı` | Rol karakteri defteri (`karakter defterini sil`) |
+| `konu ekle: …` / `sıradaki konu` / `konular` | Sohbet yayını konu kartları |
+
 ## OBS kontrolü
 
 ### Kurulum (bir kez)

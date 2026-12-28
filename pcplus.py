@@ -218,6 +218,11 @@ def write_video(app, kind, topic):
 
 
 def command(app, t):
+    if t.startswith(("seri", "karakter", "konu", "sıradaki konu", "bölüm listesi", "youtube bölümleri")):
+        import yayinci
+        out = yayinci.command(app, t)
+        if out:
+            return out
     if t == "yayına hazırlan":
         t = "obs hazırlan"
     if t in ("yayın sağlığı aç", "yayın sağlığı kapat"):
@@ -342,6 +347,8 @@ def _loop(app):
                     ran.add((name, today))
                     say(app.routine_command(name) or f"“{name}” adlı rutin bulunamadı.")
             due_calls(app)
+            import yayinci
+            yayinci.tick(app)
             p = _Power()
             low = bool(ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(p))) and p.ac == 0 and p.percent <= 20
             full = shutil.disk_usage(os.path.expanduser("~")).free < 5 * 1024 ** 3
