@@ -3,6 +3,8 @@
 import overlay
 import pcplus
 import duzen
+import gorev
+import eposta
 import os, sys, io, re, json, time, wave, queue, ctypes, datetime, threading, webbrowser, subprocess, traceback, html, socket, zipfile
 
 import numpy as np
@@ -351,6 +353,7 @@ class App(ctk.CTk):
         self.title(f"Karrivan Personal Assistant {VERSION}")
         self.cfg_path, self.repo, self.version = CFG_PATH, REPO, VERSION
         self.after(8000, lambda: pcplus.start(self))
+        self.after(9000, lambda: gorev.start(self))
         # customtkinter kendi simgesini geç atadığı için gecikmeli
         self.after(300, lambda: os.path.exists(icon_path()) and self.iconbitmap(icon_path()))
         self.geometry("520x680")
@@ -848,7 +851,7 @@ class App(ctk.CTk):
         if t == "işlem günlüğünü temizle":
             return "İşlem günlüğü temizlendi."
 
-        r = duzen.command(self, t) or pcplus.command(self, t) or self.routine_command(t)
+        r = eposta.command(self, t) or gorev.command(self, t) or duzen.command(self, t) or pcplus.command(self, t) or self.routine_command(t)
         if r:
             return r
 
