@@ -5,6 +5,8 @@ import pcplus
 import duzen
 import gorev
 import eposta
+import gizlilik
+import guvenlik
 import os, sys, io, re, json, time, wave, queue, ctypes, datetime, threading, webbrowser, subprocess, traceback, html, socket, zipfile
 
 import numpy as np
@@ -354,6 +356,7 @@ class App(ctk.CTk):
         self.cfg_path, self.repo, self.version = CFG_PATH, REPO, VERSION
         self.after(8000, lambda: pcplus.start(self))
         self.after(9000, lambda: gorev.start(self))
+        self.after(9500, lambda: guvenlik.start(self))
         # customtkinter kendi simgesini geç atadığı için gecikmeli
         self.after(300, lambda: os.path.exists(icon_path()) and self.iconbitmap(icon_path()))
         self.geometry("520x680")
@@ -367,6 +370,7 @@ class App(ctk.CTk):
         self.say = None
         self.rem_lock = threading.RLock()
         self.data_dir = DATA_DIR
+        gizlilik.install(self)
         self.remote = remote.RemoteAgent(self)
         self.agent = screen_agent.ScreenAgent(self)
         self.last_found = []
@@ -558,6 +562,7 @@ class App(ctk.CTk):
         try:
             keyboard.add_hotkey(self.cfg["hotkey"], self.toggle_record)
             keyboard.add_hotkey("ctrl+alt+k", lambda: self.ui(lambda: overlay.toggle(self)))
+            keyboard.add_hotkey("ctrl+alt+g", lambda: threading.Thread(target=lambda: self.deliver(gizlilik.panic(self)), daemon=True).start())
         except Exception as e:
             self.add_msg("Sistem", f"Kısayol atanamadı ({self.cfg['hotkey']}): {e}")
 
@@ -829,6 +834,10 @@ class App(ctk.CTk):
     def local_command(self, raw):
         t = tl(raw).strip().strip(".!?").strip()
         cfg = self.cfg
+
+        g = guvenlik.command(self, t) or gizlilik.command(self, t)
+        if g:
+            return g
 
         # işlem günlüğü (yalnızca bu bilgisayarda, son 200 komutun ilk üç kelimesi)
         log_path = os.path.join(DATA_DIR, "islem.log")

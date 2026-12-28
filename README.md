@@ -102,6 +102,21 @@ Görevler yalnızca Karrivan açıkken çalışır; saati 60 dakikadan fazla ge�
 
 **Gizlilik:** Görev metni, ses kaydı ve (onay verirsen) e-posta metinleri Groq'a gönderilir. E-posta şifresi Windows'ta şifreli saklanır; şifreyi sohbete yazma.
 
+## Gizlilik ve yayın güvenliği
+
+| Komut | Ne yapar |
+|---|---|
+| `gizlilik modu aç` / `kapat` | Yapay zekâ servislerine veri göndermez; sohbet için yerel model gerekir, sesli komut çalışmaz |
+| `gönderim günlüğü` / `gönderim günlüğünü temizle` | Neyin, ne zaman, nereye gönderildiği (içerik kaydedilmez) |
+| `yayın kalkanı aç` / `kapat` | E-posta, pano, dosya, takvim, harcama gibi komutları engeller; OBS yayını açıkken kendiliğinden çalışır |
+| `gizle` ya da Ctrl+Alt+G | Pencereleri küçültür, mikrofonu kapatır, adında "güvenli" ya da "mola" geçen sahneye geçer |
+| `pano koruması aç` / `kapat` | Panodaki IBAN, kart ve TC kimlik numarasını 60 saniye sonra siler (şifreleri tanıyamaz; Win+V geçmişini ayrıca kapat) |
+| `belge temizle` | jpg, png, pdf, docx, xlsx, pptx dosyasının üst verisi silinmiş kopyasını çıkarır |
+| `yayın öncesi kontrol` | Açık mesaj ve şifre programlarını ve panoyu kontrol eder |
+| `yerel döküm` | Ses kaydını bilgisayarda yazıya çevirir; ilk kullanımda yaklaşık 500 MB model iner |
+
+Yapay zekâya giden sohbet metinlerinde e-posta, IBAN, kart, cep telefonu ve 11 haneli kimlik numaraları gizlenir. Resim ve ses kayıtları maskelenemez. Hava durumu, güncelleme ve telefon bağlantısı gizlilik modunda da çalışır.
+
 ## Telefondan yönetme
 
 1. Bilgisayar: Ayarlar → Telefon bağlantısı → izni aç, Kaydet, kodu not al.
