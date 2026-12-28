@@ -83,6 +83,25 @@ Ayarlar ve sohbet `%APPDATA%\MEM-PC` klasöründe durur.
 | `güncelleme kontrol` | Yeni sürüm |
 | `video fikri: … / video açıklaması: …` | İçerik yazımı |
 
+## Klasör, ayar, görev ve e-posta
+
+| Komut | Ne yapar |
+|---|---|
+| `masaüstünü düzenle` / `indirilenleri düzenle` | Onay alıp dosyaları türüne göre klasörler; kısayollara dokunmaz |
+| `düzenlemeyi geri al` | Son taşınanları eski yerine koyar |
+| `karanlık mod aç` / `karanlık mod kapat` | Windows teması |
+| `wifi ayarları`, `bluetooth ayarları`, `ses ayarları`, `ekran ayarları` | İlgili ayar sayfasını açar |
+| `görev ekle 20:00 teknoloji haberlerini özetle` | Her gün o saatte internette arayıp sonucu yazar |
+| `görevler` / `görev sil 1` | Listeler, siler |
+| `toplantı kaydını özetle` | Ses dosyasını (en fazla 25 MB) yazıya döker, not çıkarır |
+| `e-posta bağla` | Gmail, Yandex, Yahoo ya da iCloud (uygulama şifresiyle) |
+| `e-postaları özetle` | Son 10 e-postayı yalnızca okuyup özetler |
+| `e-posta bağlantısını sil` | Kayıtlı bağlantıyı kaldırır |
+
+Görevler yalnızca Karrivan açıkken çalışır; saati 60 dakikadan fazla geçmişse o gün atlanır.
+
+**Gizlilik:** Görev metni, ses kaydı ve (onay verirsen) e-posta metinleri Groq'a gönderilir. E-posta şifresi Windows'ta şifreli saklanır; şifreyi sohbete yazma.
+
 ## Telefondan yönetme
 
 1. Bilgisayar: Ayarlar → Telefon bağlantısı → izni aç, Kaydet, kodu not al.
