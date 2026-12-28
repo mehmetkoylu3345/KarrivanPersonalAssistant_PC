@@ -2,6 +2,7 @@
 """Karrivan Personal Assistant - Windows sürümü"""
 import overlay
 import pcplus
+import duzen
 import os, sys, io, re, json, time, wave, queue, ctypes, datetime, threading, webbrowser, subprocess, traceback, html, socket, zipfile
 
 import numpy as np
@@ -847,7 +848,7 @@ class App(ctk.CTk):
         if t == "işlem günlüğünü temizle":
             return "İşlem günlüğü temizlendi."
 
-        r = pcplus.command(self, t) or self.routine_command(t)
+        r = duzen.command(self, t) or pcplus.command(self, t) or self.routine_command(t)
         if r:
             return r
 
