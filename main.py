@@ -7,6 +7,7 @@ import gorev
 import eposta
 import gizlilik
 import guvenlik
+import okul
 import os, sys, io, re, json, time, wave, queue, ctypes, datetime, threading, webbrowser, subprocess, traceback, html, socket, zipfile
 
 import numpy as np
@@ -357,6 +358,7 @@ class App(ctk.CTk):
         self.after(8000, lambda: pcplus.start(self))
         self.after(9000, lambda: gorev.start(self))
         self.after(9500, lambda: guvenlik.start(self))
+        self.after(1200, lambda: okul.resume(self))
         # customtkinter kendi simgesini geç atadığı için gecikmeli
         self.after(300, lambda: os.path.exists(icon_path()) and self.iconbitmap(icon_path()))
         self.geometry("520x680")
@@ -512,6 +514,9 @@ class App(ctk.CTk):
             self.quit_app()
 
     def quit_app(self):
+        if okul.active(self):
+            self.add_msg("Sistem", okul.BLOCKED)
+            return
         stop_speaking()
         try:
             if self.tray:
@@ -709,6 +714,9 @@ class App(ctk.CTk):
         text = text.strip()
         if not text:
             return
+        if okul.active(self):
+            self.deliver(okul.BLOCKED, "")
+            return
         if self.dictation:
             low = tl(text).strip(" .!?,")
             if low in ("dikte bitir", "dikteyi bitir", "dikte dur", "dikteyi durdur", "dikte kapat", "dikteyi kapat", "dikte bitti"):
@@ -835,7 +843,7 @@ class App(ctk.CTk):
         t = tl(raw).strip().strip(".!?").strip()
         cfg = self.cfg
 
-        g = guvenlik.command(self, t) or gizlilik.command(self, t)
+        g = okul.command(self, t) or guvenlik.command(self, t) or gizlilik.command(self, t)
         if g:
             return g
 
@@ -1472,6 +1480,8 @@ class App(ctk.CTk):
             threading.Thread(target=self.process_summary, args=(p,), daemon=True).start()
 
     def process_summary(self, p):
+        if okul.active(self):
+            return
         self.add_msg("Sen", f"Dosyayı özetle: {os.path.basename(p)}")
         self.set_status("Okuyorum...")
         try:
@@ -1506,6 +1516,9 @@ class App(ctk.CTk):
 
     # ---------- ayarlar ----------
     def open_settings(self):
+        if okul.active(self):
+            self.add_msg("Sistem", okul.BLOCKED)
+            return
         if self.sw is not None and self.sw.winfo_exists():
             self.sw.focus()
             return

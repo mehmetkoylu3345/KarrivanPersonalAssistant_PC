@@ -31,6 +31,7 @@ import pyperclip
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 import securestore
+import okul
 from screen_agent import BLOCKED_APPS
 
 ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # 31 karakter; I, L, O, 0, 1 yok
@@ -227,6 +228,9 @@ class RemoteAgent:
         if not isinstance(args, dict):
             args = {}
         self.app.add_msg("📱", f"Telefon komutu: {cmd}" + (f" {args.get('name') or args.get('text') or args.get('url') or args.get('task') or ''}".rstrip()))
+        if okul.active(self.app):
+            self._publish(k, mid, False, okul.BLOCKED)
+            return
         if cmd == "agent":
             self._start_agent(k, mid, args)
             return

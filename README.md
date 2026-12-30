@@ -117,6 +117,17 @@ Görevler yalnızca Karrivan açıkken çalışır; saati 60 dakikadan fazla ge�
 
 Yapay zekâya giden sohbet metinlerinde e-posta, IBAN, kart, cep telefonu ve 11 haneli kimlik numaraları gizlenir. Resim ve ses kayıtları maskelenemez. Hava durumu, güncelleme ve telefon bağlantısı gizlilik modunda da çalışır.
 
+## Okul modu
+
+| Komut | Ne yapar |
+|---|---|
+| `okul modu kur` | Öğretmen ve müdür anahtarlarını bir kez gösterir; telefonda **Araçlar → Okul kodu** ekranına girilir |
+| `ders başlat` | Ders/konu ve süre sorar; yalnızca o dersle ilgili sorular cevaplanır |
+
+Süre bitince ekran kilitlenir ve o günün 6 haneli öğretmen ya da müdür koduyla açılır. Ders açıkken komutlar, ayarlar, uzaktan yönetim ve programdan çıkış kapalıdır. Yeniden açılışta sürmesi için **Windows açılışında başlat** ayarını aç.
+
+Bu bir Windows kilidi değildir: Görev Yöneticisi ile program kapatılabilir, saat değiştirilebilir ve ders sırasında başka programlar kullanılabilir. Kod gün boyu aynıdır; sınıfın görmeyeceği şekilde gir. Öğrenci adı ya da numarası yazma.
+
 ## Telefondan yönetme
 
 1. Bilgisayar: Ayarlar → Telefon bağlantısı → izni aç, Kaydet, kodu not al.
