@@ -366,7 +366,7 @@ class App(ctk.CTk):
         self.after(8000, lambda: pcplus.start(self))
         self.after(9000, lambda: gorev.start(self))
         self.after(9500, lambda: guvenlik.start(self))
-        self.after(1200, lambda: okul.resume(self))
+        self.after(100, lambda: okul.resume(self))
         # customtkinter kendi simgesini geç atadığı için gecikmeli
         self.after(300, lambda: os.path.exists(icon_path()) and self.iconbitmap(icon_path()))
         self.geometry("520x680")
@@ -723,7 +723,7 @@ class App(ctk.CTk):
         if not text:
             return
         if okul.active(self):
-            self.deliver(okul.BLOCKED, "")
+            okul.chat(self, text)
             return
         if self.dictation:
             low = tl(text).strip(" .!?,")

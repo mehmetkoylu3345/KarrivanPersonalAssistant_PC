@@ -122,11 +122,13 @@ Yapay zekâya giden sohbet metinlerinde e-posta, IBAN, kart, cep telefonu ve 11 
 | Komut | Ne yapar |
 |---|---|
 | `okul modu kur` | Öğretmen ve müdür anahtarlarını bir kez gösterir; telefonda **Araçlar → Okul kodu** ekranına girilir |
-| `ders başlat` | Ders/konu ve süre sorar; yalnızca o dersle ilgili sorular cevaplanır |
+| `ders başlat` | Ders/konu ve süre sorar; ders penceresi açılır |
 
-Süre bitince ekran kilitlenir ve o günün 6 haneli öğretmen ya da müdür koduyla açılır. Ders açıkken komutlar, ayarlar, uzaktan yönetim ve programdan çıkış kapalıdır. Yeniden açılışta sürmesi için **Windows açılışında başlat** ayarını aç.
+**Ders sırasında:** Karrivan sohbeti de açıktır; dersle ve okulla ilgili sorulara, ders planı ve quiz isteklerine yardım eder, bilgisayar komutu çalıştırmaz. Yalnızca Karrivan ve Google Chrome kullanılabilir; başka bir program öne gelirse küçültülür. Masaüstündeki **Dersler** klasörüne konan PDF'ler ders penceresindeki **📂 Dersler** düğmesinden Chrome'da açılır.
 
-Bu bir Windows kilidi değildir: Görev Yöneticisi ile program kapatılabilir, saat değiştirilebilir ve ders sırasında başka programlar kullanılabilir. Kod gün boyu aynıdır; sınıfın görmeyeceği şekilde gir. Öğrenci adı ya da numarası yazma.
+**Süre bitince:** sohbet kapanır, ekran kilitlenir, Windows tuşu, Alt+Tab, Alt+F4 engellenir. O günün öğretmen ya da müdür koduyla açılır. Tahta kapatılıp açılırsa Windows oturumu açılınca ders ya da kilit sürer.
+
+**Sınırlar:** bu bir Windows kilidi değildir. Ctrl+Alt+Del ve Görev Yöneticisi engellenemez, program açılana kadar birkaç saniye boşluk olur, güvenli mod ya da başka Windows hesabı kilidi atlar, saat değiştirilebilir. Chrome'da internet ve başka dosya açma (Ctrl+O) serbesttir. Kod gün boyu aynıdır. Öğrenci adı ya da numarası yazma.
 
 ## Ayarlar
 
