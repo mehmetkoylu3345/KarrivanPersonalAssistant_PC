@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""MEM-PC ayar penceresi.
+"""Karrivan ayar penceresi.
 
 Kategorili yan menü, arama, her ayar için açıklama, bağlı ayarların otomatik pasifleşmesi, anında doğrulama,
 test düğmeleri (Groq anahtarı, mikrofon, ses, aktarım sunucusu), canlı durum göstergeleri, kaydedilmemiş
@@ -48,7 +48,7 @@ AGENT = lambda d: bool(d.get("agent_enabled"))
 PAGES = [
     ("home", "✨", "Genel bakış", "Her şeyin durumu tek ekranda", [C("home")]),
     ("general", "🏠", "Genel", "Başlatma ve pencere davranışı", [
-        S("autostart", "switch", "Windows açılışında başlat", "Bilgisayar açılınca MEM-PC arka planda hazır olur.", kw="otomatik başlat açılış"),
+        S("autostart", "switch", "Windows açılışında başlat", "Bilgisayar açılınca Karrivan arka planda hazır olur.", kw="otomatik başlat açılış"),
         S("start_minimized", "switch", "Küçültülmüş başla", "Açılışta pencere gelmez; kısayolla ya da tepsi simgesiyle çağırırsın."),
         S("tray", "switch", "Pencereyi kapatınca sistem tepsisine küçül",
           "Açıkken X'e basınca program kapanmaz, saatin yanındaki ^ simgesinde çalışmaya devam eder (kısayol ve telefon komutları için gerekli). "
@@ -137,6 +137,23 @@ for _p in PAGES:
     for _sp in _p[4]:
         if _sp["key"] in SECTIONS:
             _sp["sec"] = SECTIONS[_sp["key"]]
+
+
+def _merge(target, source, title=None, sub=None):
+    """source sayfasının ayarlarını target sayfasının altına, kendi başlığıyla taşır."""
+    src = next(p for p in PAGES if p[0] == source)
+    specs = src[4]
+    specs[0].setdefault("sec", src[2])
+    for i, p in enumerate(PAGES):
+        if p[0] == target:
+            PAGES[i] = (p[0], p[1], title or p[2], sub or p[3], p[4] + specs)
+    PAGES.remove(src)
+
+
+_merge("general", "look")
+_merge("general", "about", "Genel ve görünüm", "Başlatma, tema ve sürüm bilgisi")
+_merge("phone", "offhand", "Telefon ve Offhand", "Uzaktan yönetim ve ekran görev ajanı")
+ALIAS = {"look": "general", "about": "general", "offhand": "phone"}
 PAGE_BY_ID = {p[0]: p for p in PAGES}
 SECRET_KEYS = ("groq_key", "remote_code")
 EXTRA_KEYS = ("apps", "memory", "remote_code")
@@ -263,6 +280,7 @@ class SettingsWindow(ctk.CTkToplevel):
             pass
 
     def show_page(self, pid):
+        pid = ALIAS.get(pid, pid)
         if self.searching:
             self.search_var.set("")
             self.searching = False
@@ -313,6 +331,8 @@ class SettingsWindow(ctk.CTkToplevel):
     # ------------------------------------------------------------ satır kurucu
     def _build_spec(self, parent, sp, tag=None):
         if sp["kind"] == "custom":
+            if sp.get("sec") and not tag:
+                ctk.CTkLabel(parent, text=sp["sec"], font=ctk.CTkFont(size=13, weight="bold"), text_color=ACCENT).pack(anchor="w", padx=8, pady=(14, 2))
             frame = getattr(self, "blk_" + sp["block"])(parent)
             self.cur_specs.append(sp)
             sp["_frame"] = frame

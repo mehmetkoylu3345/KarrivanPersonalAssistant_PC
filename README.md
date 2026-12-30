@@ -128,6 +128,16 @@ Süre bitince ekran kilitlenir ve o günün 6 haneli öğretmen ya da müdür ko
 
 Bu bir Windows kilidi değildir: Görev Yöneticisi ile program kapatılabilir, saat değiştirilebilir ve ders sırasında başka programlar kullanılabilir. Kod gün boyu aynıdır; sınıfın görmeyeceği şekilde gir. Öğrenci adı ya da numarası yazma.
 
+## Ayarlar
+
+**Ayarlar** düğmesi 7 sayfalık menüyü açar: Genel bakış, Genel ve görünüm, Yapay zekâ, Ses ve dinleme, Telefon ve Offhand, Özellikler, Gizlilik ve güvenlik. Üstteki kutudan ayar arayabilir (Ctrl+F), Ctrl+S ile kaydedebilirsin.
+
+## Ekrandaki soruları cevaplama
+
+`ekranı oku` ya da `ekrandaki soruları cevapla` yaz; onay verince Karrivan kendi penceresini gizleyip ekranın görüntüsünü alır. Özel soru için: `ekranı oku: 3. soruyu açıkla`. Okul modunda ders penceresindeki **🖥 Ekrandaki soru** düğmesini kullan.
+
+Görüntü Groq'a gider ve maskelenemez. Gizlilik modu ya da yayın kalkanı açıkken çalışmaz. Cevaplar yanlış olabilir; kontrol et. İzin verilmeyen sınavlarda kullanma.
+
 ## Telefondan yönetme
 
 1. Bilgisayar: Ayarlar → Telefon bağlantısı → izni aç, Kaydet, kodu not al.

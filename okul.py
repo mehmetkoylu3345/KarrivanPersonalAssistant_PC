@@ -12,6 +12,7 @@ from tkinter import simpledialog, messagebox
 
 import customtkinter as ctk
 
+import ekran
 import securestore
 
 BLOCKED = "Okul modu açık: yalnızca ders penceresi kullanılabilir."
@@ -126,6 +127,7 @@ class LessonWindow(ctk.CTkToplevel):
         self.entry.pack(side="left", fill="x", expand=True)
         self.entry.bind("<Return>", self.send)
         ctk.CTkButton(row, text="Sor", width=90, height=44, command=self.send).pack(side="left", padx=8)
+        ctk.CTkButton(row, text="🖥 Ekrandaki soru", width=170, height=44, command=self.read_screen).pack(side="left", padx=(0, 8))
         self.end_button = ctk.CTkButton(row, text="Dersi bitir", width=130, height=44, command=self.finish)
         self.end_button.pack(side="left")
         self.after(300, self.maximize)
@@ -172,6 +174,34 @@ class LessonWindow(ctk.CTkToplevel):
         self.entry.delete(0, "end")
         self.write("Soru: " + q)
         threading.Thread(target=self.answer, args=(q,), daemon=True).start()
+
+    def read_screen(self):
+        """Öğretmen soruyu ekranda açar; ders penceresi kısa süre gizlenip görüntü alınır."""
+        if self.busy or self.locked or self.asking:
+            return
+        self.asking = True
+        ok = messagebox.askyesno("Okul modu", "Soruyu ekranda aç. Ders penceresi gizlenecek ve ekran görüntüsü "
+                                              "Groq'a gönderilecek. Öğrenci bilgisi açık olmasın. Devam?", parent=self)
+        self.asking = False
+        if not ok:
+            return
+        self.busy = True
+        self.write("Ekrandaki soru okunuyor…")
+        threading.Thread(target=self.answer_screen, daemon=True).start()
+
+    def answer_screen(self):
+        try:
+            a = ekran.ask(self.app, ekran.capture(self.app, self), ekran.DEFAULT_ASK,
+                          f"Ders: {self.topic}. Yalnızca bu derse ait soruları yaşa uygun biçimde cevapla; "
+                          "konu dışıysa 'Bu, dersimizin konusu değil.' de.")
+        except Exception as e:
+            a = f"Ekran okunamadı: {e}"
+
+        def done():
+            self.busy = False
+            if self.winfo_exists() and not self.locked:
+                self.write(a)
+        self.app.ui(done)
 
     def answer(self, q):
         system = (f"Sen bir okul dersinde kullanılan yardımcısın. Ders: {self.topic}. YALNIZCA bu derse ait soruları, "

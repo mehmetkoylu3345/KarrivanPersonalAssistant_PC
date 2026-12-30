@@ -8,6 +8,8 @@ import eposta
 import gizlilik
 import guvenlik
 import okul
+import ekran
+import settings_ui
 import os, sys, io, re, json, time, wave, queue, ctypes, datetime, threading, webbrowser, subprocess, traceback, html, socket, zipfile
 
 import numpy as np
@@ -298,6 +300,12 @@ def mic_list():
     except Exception:
         pass
     return out
+
+
+def mic_index_of(value):
+    m = str(value or "")
+    head = m.split(":")[0].strip()
+    return int(head) if ":" in m and head.isdigit() else None
 
 
 _speech_proc = None
@@ -843,7 +851,7 @@ class App(ctk.CTk):
         t = tl(raw).strip().strip(".!?").strip()
         cfg = self.cfg
 
-        g = okul.command(self, t) or guvenlik.command(self, t) or gizlilik.command(self, t)
+        g = okul.command(self, t) or ekran.command(self, t) or guvenlik.command(self, t) or gizlilik.command(self, t)
         if g:
             return g
 
@@ -1520,198 +1528,11 @@ class App(ctk.CTk):
             self.add_msg("Sistem", okul.BLOCKED)
             return
         if self.sw is not None and self.sw.winfo_exists():
-            self.sw.focus()
+            self.sw.lift()
+            self.sw.focus_force()
             return
-        w = ctk.CTkToplevel(self)
-        self.sw = w
-        w.title("Ayarlar")
-        w.geometry("480x720")
-        w.attributes("-topmost", True)
-        f = ctk.CTkScrollableFrame(w)
-        f.pack(fill="both", expand=True, padx=8, pady=8)
-        c = self.cfg
-        V = {}
-
-        def head(t):
-            ctk.CTkLabel(f, text=t, font=ctk.CTkFont(size=15, weight="bold"), anchor="w").pack(fill="x", pady=(16, 2))
-
-        def label(t):
-            ctk.CTkLabel(f, text=t, anchor="w").pack(fill="x", pady=(8, 0))
-
-        def entry(key, title, show=None):
-            label(title)
-            e = ctk.CTkEntry(f, show=show)
-            e.insert(0, str(c[key] or ""))
-            e.pack(fill="x")
-            V[key] = e
-
-        def switch(key, title):
-            v = ctk.BooleanVar(value=bool(c[key]))
-            ctk.CTkSwitch(f, text=title, variable=v).pack(anchor="w", pady=4)
-            V[key] = v
-
-        def option(key, title, values):
-            label(title)
-            v = ctk.StringVar(value=str(c[key]))
-            ctk.CTkOptionMenu(f, values=values, variable=v).pack(fill="x")
-            V[key] = v
-
-        def slider(key, title, lo, hi, steps):
-            label(title)
-            v = ctk.DoubleVar(value=float(c[key]))
-            ctk.CTkSlider(f, from_=lo, to=hi, number_of_steps=steps, variable=v).pack(fill="x")
-            V[key] = v
-
-        head("Yapay zekâ")
-        entry("groq_key", "Groq anahtarı", show="*")
-        entry("model", "Ana model")
-        entry("backup_model", "Yedek model")
-        entry("stt_model", "Ses tanıma modeli")
-        entry("language", "Konuşma dili (tr, en...)")
-        entry("translate_to", "Çeviri hedef dili")
-
-        head("Dinleme")
-        option("mode", "Mod", ["kısayol", "hep dinle"])
-        ctk.CTkLabel(f, text="Dikkat: 'hep dinle' modunda ortamdaki konuşmalar, uyandırma kelimesi kontrol edilmeden önce "
-                             "tanıma için Groq'a gönderilir. Gizlilik için varsayılan 'kısayol' modunu öner.",
-                     anchor="w", text_color="gray", wraplength=400, justify="left").pack(fill="x")
-        entry("hotkey", "Genel kısayol (ör. ctrl+alt+m)")
-        entry("wake_word", "Uyandırma kelimesi (hep dinle modunda)")
-        option("mic_device", "Mikrofon", mic_list())
-        slider("mic_threshold", "Hep dinle hassasiyeti (düşük = daha hassas)", 100, 3000, 29)
-
-        head("Ses")
-        switch("speak", "Cevapları sesli oku")
-        switch("save_history", "Sohbet geçmişini bu bilgisayara kaydet")
-        slider("tts_rate", "Konuşma hızı", -5, 5, 10)
-
-        head("Windows")
-        switch("autostart", "Windows açılışında başlat")
-        switch("start_minimized", "Küçültülmüş başla")
-        switch("tray", "Sistem tepsisine küçül")
-        switch("on_top", "Her zaman üstte")
-        switch("confirm_danger", "Kapat/uyut gibi komutlarda onay iste")
-        switch("open_executables", "Dosya açarken programları da çalıştır (.exe, .bat, .lnk...). Kapalıyken yalnızca klasörde gösterir")
-        switch("ssl_verify", "SSL sertifika doğrulaması (KAPATMAK GÜVENSİZ: anahtarların çalınabilir)")
-
-        head("Telefon bağlantısı (uzaktan yönetim)")
-        if not remote.valid(c.get("remote_code")):
-            c["remote_code"] = remote.new_code()
-            save_cfg(c)
-        switch("remote_enabled", "Telefondan yönetime izin ver")
-        switch("remote_allow_power", "Uzaktan kapat / yeniden başlat / uyut'a izin ver")
-        switch("remote_allow_close", "Uzaktan program kapatmaya izin ver")
-        entry("remote_relay", "Aktarım sunucusu (varsayılan https://ntfy.sh)")
-        label("Eşleştirme kodu (telefonda ⚙ Ayarlar > BİLGİSAYAR > Bilgisayarım bölümüne gir)")
-        code_lbl = ctk.CTkLabel(f, text=remote.pretty(c["remote_code"]), anchor="w",
-                                font=ctk.CTkFont(family="Consolas", size=16, weight="bold"))
-        code_lbl.pack(fill="x", pady=4)
-        ctk.CTkLabel(f, text="Durum: " + self.remote.status, anchor="w", text_color="gray").pack(fill="x")
-
-        def copy_code():
-            pyperclip.copy(remote.pretty(c["remote_code"]))
-
-        def make_new_code():
-            if messagebox.askyesno("Karrivan", "Yeni kod üretilsin mi? Telefondaki eski bağlantı çalışmaz olur.", parent=w):
-                c["remote_code"] = remote.new_code()
-                save_cfg(c)
-                code_lbl.configure(text=remote.pretty(c["remote_code"]))
-                self.remote.configure()
-
-        row2 = ctk.CTkFrame(f, fg_color="transparent")
-        row2.pack(fill="x", pady=4)
-        ctk.CTkButton(row2, text="Kodu kopyala", width=110, command=copy_code).pack(side="left", padx=4)
-        ctk.CTkButton(row2, text="Yeni kod üret", width=110, command=make_new_code).pack(side="left", padx=4)
-
-        head("Offhand (ekran ajanı, deneysel)")
-        ctk.CTkLabel(f, text="Offhand fareyi ve klavyeyi kullanarak görev yapar: 'offhand: Chrome'da hava durumuna bak'. "
-                             "Ekrandaki öğe adları yapay zekâya (Groq) gider. Durdurmak: fareyi sol üst köşeye götür ya da Ctrl+Alt+X.",
-                     anchor="w", text_color="gray", wraplength=400, justify="left").pack(fill="x")
-        switch("agent_enabled", "Offhand'ı aç")
-        switch("remote_allow_agent", "Telefondan görev verilebilsin")
-        switch("agent_vision", "Görsel mod (ekran görüntüsü de yapay zekâya gider)")
-        entry("agent_vision_model", "Görsel model (Groq'ta görüntü destekleyen bir model)")
-        entry("agent_max_steps", "En fazla adım sayısı")
-
-        head("Şehir ve namaz vakitleri")
-        entry("city", "Şehir (hava durumu ve namaz vakitleri)")
-        entry("country", "Ülke (namaz vakitleri için, ör. Turkey)")
-        switch("prayer_alerts", "Namaz vakti uyarıları")
-        entry("prayer_lead", "Kaç dakika önceden uyarsın (0 = tam vaktinde)")
-
-        head("Görünüm (yeniden başlatınca tam uygulanır)")
-        option("theme", "Tema", ["dark", "light", "system"])
-        option("accent", "Vurgu rengi", ["blue", "green", "dark-blue"])
-
-        head("Programlarım (her satır: isim=komut)")
-        apps_box = ctk.CTkTextbox(f, height=140)
-        apps_box.insert("1.0", "\n".join(f"{k}={v}" for k, v in c["apps"].items()))
-        apps_box.pack(fill="x")
-
-        def save():
-            old_ssl = c.get("ssl_verify", True)
-            for k, v in V.items():
-                val = v.get()
-                c[k] = val.strip() if isinstance(val, str) else val
-            try:
-                c["prayer_lead"] = max(0, int(str(c["prayer_lead"]).strip() or 0))
-            except ValueError:
-                c["prayer_lead"] = 0
-            if old_ssl and not c.get("ssl_verify", True):
-                if not messagebox.askyesno("Karrivan", "SSL doğrulamasını kapatmak, ağdaki biri Groq anahtarını ve verilerini "
-                                                  "okuyabilir demektir. Yalnızca güvendiğin okul/iş ağında ve başka çare yoksa kapat.\n\n"
-                                                  "Yine de kapatılsın mı?", parent=w):
-                    c["ssl_verify"] = True
-            c["agent_max_steps"] = screen_agent.clamp(c.get("agent_max_steps"), 3, 40, 15)
-            c["tts_rate"] = int(c["tts_rate"])
-            c["mic_threshold"] = int(c["mic_threshold"])
-            apps = {}
-            for line in apps_box.get("1.0", "end").splitlines():
-                if "=" in line:
-                    a, b = line.split("=", 1)
-                    if a.strip() and b.strip():
-                        apps[tl(a.strip())] = b.strip()
-            c["apps"] = apps
-            save_cfg(c)
-            self.apply_settings()
-            w.destroy()
-
-        def backup():
-            p = filedialog.asksaveasfilename(parent=w, defaultextension=".json", initialfile="mem-pc-yedek.json")
-            if p:
-                save_json(p, {k: v for k, v in c.items() if k in RESTORE_ALLOWED})
-
-        def restore():
-            p = filedialog.askopenfilename(parent=w, filetypes=[("JSON", "*.json")])
-            if p:
-                data = sanitize_restore(load_json(p, None), DEFAULTS)
-                if data:
-                    for k, v in data.items():
-                        self.cfg[k] = v
-                    save_cfg(self.cfg)
-                    self.apply_settings()
-                    messagebox.showinfo("Karrivan", f"{len(data)} tercih geri yüklendi. Anahtarlar, telefon kodu ve uzaktan yönetim "
-                                               "izinleri güvenlik için yedekten alınmaz.", parent=w)
-                    w.destroy()
-                    self.after(200, self.open_settings)
-                else:
-                    messagebox.showwarning("Karrivan", "Bu dosyada geri yüklenebilir güvenli ayar bulunamadı.", parent=w)
-
-        def open_crash():
-            if os.path.exists(CRASH_PATH):
-                os.startfile(CRASH_PATH)
-            else:
-                messagebox.showinfo("Karrivan", "Çökme kaydı yok.", parent=w)
-
-        head("Yedek")
-        ctk.CTkLabel(f, text="Yedek dosyası yalnızca tercihleri içerir; Groq anahtarı ve telefon kodu yedeğe girmez.", anchor="w",
-                     text_color="gray", wraplength=400, justify="left").pack(fill="x")
-        row = ctk.CTkFrame(f, fg_color="transparent")
-        row.pack(fill="x", pady=6)
-        ctk.CTkButton(row, text="Yedekle", width=100, command=backup).pack(side="left", padx=4)
-        ctk.CTkButton(row, text="Geri yükle", width=100, command=restore).pack(side="left", padx=4)
-        ctk.CTkButton(row, text="Çökme kaydı", width=100, command=open_crash).pack(side="left", padx=4)
-        ctk.CTkButton(f, text="Kaydet", command=save).pack(fill="x", pady=(16, 8))
+        self.sw = settings_ui.SettingsWindow(self, sys.modules[__name__])
+        self.sw.attributes("-topmost", True)
 
     def apply_settings(self):
         c = self.cfg
