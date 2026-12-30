@@ -90,8 +90,46 @@ def check(app, code, roles=("teacher", "principal")):
     return False, "Kod yanlış."
 
 
+def numpad(parent, title, secret=True):
+    """Dokunmatik sayı tuşları (klavyesiz tahta için). Vazgeçilirse None döner."""
+    win = ctk.CTkToplevel(parent)
+    win.title("Okul modu")
+    win.attributes("-topmost", True)
+    typed, result = [], [None]
+    ctk.CTkLabel(win, text=title, font=ctk.CTkFont(size=18), wraplength=360).pack(padx=16, pady=(16, 6))
+    shown = ctk.CTkLabel(win, text=" ", font=ctk.CTkFont(size=34, weight="bold"))
+    shown.pack()
+    grid = ctk.CTkFrame(win, fg_color="transparent")
+    grid.pack(padx=16, pady=10)
+
+    def redraw():
+        shown.configure(text=("●" * len(typed) if secret else "".join(typed)) or " ")
+
+    def press(key):
+        if key == "Sil":
+            del typed[-1:]
+        elif key == "Tamam":
+            result[0] = "".join(typed)
+            win.destroy()
+            return
+        elif len(typed) < 6:
+            typed.append(key)
+        redraw()
+
+    for i, key in enumerate(["1", "2", "3", "4", "5", "6", "7", "8", "9", "Sil", "0", "Tamam"]):
+        ctk.CTkButton(grid, text=key, width=110, height=72, font=ctk.CTkFont(size=24),
+                      command=lambda k=key: press(k)).grid(row=i // 3, column=i % 3, padx=4, pady=4)
+    ctk.CTkButton(win, text="Vazgeç", height=44, fg_color="gray", command=win.destroy).pack(pady=(0, 14))
+    win.bind("<Key>", lambda e: press(e.char) if e.char.isdigit() else None)
+    win.bind("<BackSpace>", lambda e: press("Sil"))
+    win.bind("<Return>", lambda e: press("Tamam"))
+    win.after(200, lambda: win.winfo_exists() and (win.grab_set(), win.focus_force()))
+    parent.wait_window(win)
+    return result[0]
+
+
 def ask_code(app, parent, title, roles=("teacher", "principal")):
-    code = simpledialog.askstring("Okul modu", title, show="*", parent=parent)
+    code = numpad(parent, title)
     if not code:
         return False
     ok, why = check(app, code, roles)
@@ -110,22 +148,33 @@ def setup(app):
     if not all(v.startswith(securestore.PREFIX) for v in enc.values()):
         return "Anahtarlar güvenli saklanamadı."
     for role, name in (("teacher", "ÖĞRETMEN"), ("principal", "MÜDÜR")):
-        messagebox.showinfo("Okul modu", f"{name} anahtarı:\n\n{keys[role]}\n\nYalnızca ilgili kişinin telefonuna gir "
-                                         "(Araçlar → Okul kodu). Sınıf görmesin; bir daha gösterilmez.", parent=app)
+        while True:
+            messagebox.showinfo("Okul modu", f"{name} anahtarı:\n\n{keys[role]}\n\nİlgili kişinin telefonunda "
+                                             "Araçlar → Okul kodu ekranına gir. Sınıf görmesin. Sonra Tamam'a dokun; "
+                                             "telefondaki kodu soracağım.", parent=app)
+            code = numpad(app, f"{name} telefonunda görünen 6 haneli kod:")
+            if code is None:
+                return "Kurulum iptal edildi, hiçbir şey kaydedilmedi."
+            if code == daily_code(keys[role], datetime.date.today()):
+                break
+            messagebox.showwarning("Okul modu", "Kod uymuyor. Anahtarı ve telefonla tahtanın tarihini kontrol et.",
+                                   parent=app)
     save(app, {"teacher": enc["teacher"], "principal": enc["principal"]})
-    return "Okul modu kuruldu. Telefonlara anahtarları girdikten sonra “ders başlat” de."
+    return "Okul modu kuruldu, iki telefonun kodu doğrulandı. Artık ders başlatabilirsin."
 
 
 def start_lesson(app):
     d = load(app)
     if not d.get("teacher"):
         return "Önce “okul modu kur” de."
-    topic = simpledialog.askstring("Ders", "Sınıf, ders ve konu (örn. 7. sınıf fen, hücre):", parent=app)
-    if not topic:
+    topic = simpledialog.askstring("Ders", "Sınıf, ders ve konu (boş bırakılabilir):", parent=app)
+    if topic is None:
         return "Vazgeçtim."
-    minutes = simpledialog.askinteger("Ders", "Kaç dakika?", initialvalue=40, minvalue=1, maxvalue=240, parent=app)
-    if not minutes:
-        return "Vazgeçtim."
+    topic = topic.strip() or "Genel ders"
+    text = numpad(app, "Ders kaç dakika? (1-240)", secret=False)
+    if not text or not 1 <= int(text) <= 240:
+        return "Ders başlatılmadı: süre 1 ile 240 dakika arasında olmalı."
+    minutes = int(text)
     d.update(on=True, topic=topic, until=time.time() + minutes * 60)
     save(app, d)
     _history.clear()
@@ -326,6 +375,20 @@ def resume(app):
         if locked(app):
             app.withdraw()
         show(app)
+
+
+def button(app):
+    """Ana penceredeki 🏫 düğmesi: klavyesiz kurulum ve ders başlatma."""
+    if active(app):
+        show(app)
+        return
+    if not load(app).get("teacher"):
+        app.add_msg("Sistem", setup(app))
+    else:
+        start = messagebox.askyesnocancel("Okul modu", "Evet: ders başlat\nHayır: yeniden kur (müdür kodu ister)",
+                                          parent=app)
+        if start is not None:
+            app.add_msg("Sistem", start_lesson(app) if start else setup(app))
 
 
 def command(app, t):

@@ -448,6 +448,7 @@ class App(ctk.CTk):
         self.status = ctk.CTkLabel(top, text="Hazır", anchor="w")
         self.status.pack(side="left", padx=8, fill="x", expand=True)
         ctk.CTkButton(top, text="Ayarlar", width=70, command=self.open_settings).pack(side="right", padx=6, pady=6)
+        ctk.CTkButton(top, text="🏫 Ders", width=80, command=lambda: okul.button(self)).pack(side="right", pady=6)
 
         self.chat = ctk.CTkTextbox(self, wrap="word", state="disabled")
         self.chat.pack(fill="both", expand=True, padx=10, pady=4)
