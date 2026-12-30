@@ -14,6 +14,7 @@ import customtkinter as ctk
 
 import ekran
 import okul_kilit
+import okul_quiz
 import securestore
 
 BLOCKED = "Okul modu açık: yalnızca ders penceresi kullanılabilir."
@@ -128,6 +129,29 @@ def numpad(parent, title, secret=True):
     return result[0]
 
 
+def choose(parent, title, options, columns):
+    """Dokunmatik seçim düğmeleri. Vazgeçilirse None döner."""
+    win = ctk.CTkToplevel(parent)
+    win.title("Okul modu")
+    win.attributes("-topmost", True)
+    result = [None]
+    ctk.CTkLabel(win, text=title, font=ctk.CTkFont(size=20)).pack(padx=16, pady=(16, 8))
+    grid = ctk.CTkFrame(win, fg_color="transparent")
+    grid.pack(padx=16)
+
+    def pick(value):
+        result[0] = value
+        win.destroy()
+
+    for i, option in enumerate(options):
+        ctk.CTkButton(grid, text=option, width=130, height=64, font=ctk.CTkFont(size=20),
+                      command=lambda o=option: pick(o)).grid(row=i // columns, column=i % columns, padx=4, pady=4)
+    ctk.CTkButton(win, text="Vazgeç", height=44, fg_color="gray", command=win.destroy).pack(pady=14)
+    win.after(200, lambda: win.winfo_exists() and (win.grab_set(), win.focus_force()))
+    parent.wait_window(win)
+    return result[0]
+
+
 def ask_code(app, parent, title, roles=("teacher", "principal")):
     code = numpad(parent, title)
     if not code:
@@ -167,10 +191,16 @@ def start_lesson(app):
     d = load(app)
     if not d.get("teacher"):
         return "Önce “okul modu kur” de."
-    topic = simpledialog.askstring("Ders", "Sınıf, ders ve konu (boş bırakılabilir):", parent=app)
+    grade = choose(app, "Kaçıncı sınıf?", [f"{n}. sınıf" for n in range(1, 13)], 4)
+    if grade is None:
+        return "Vazgeçtim."
+    level = choose(app, "Zorluk düzeyi?", ["Kolay", "Orta", "Zor"], 3)
+    if level is None:
+        return "Vazgeçtim."
+    topic = simpledialog.askstring("Ders", "Ders ve konu (boş bırakılabilir):", parent=app)
     if topic is None:
         return "Vazgeçtim."
-    topic = topic.strip() or "Genel ders"
+    topic = f"{grade} · {level.lower()} düzey · {topic.strip() or 'Genel ders'}"
     text = numpad(app, "Ders kaç dakika? (1-240)", secret=False)
     if not text or not 1 <= int(text) <= 240:
         return "Ders başlatılmadı: süre 1 ile 240 dakika arasında olmalı."
@@ -215,6 +245,12 @@ class LessonWindow(ctk.CTkToplevel):
         self.chrome_button = ctk.CTkButton(files, text="🌐 Google Chrome", height=44, command=lambda: self.open_file(None))
         self.chrome_button.pack(side="left")
         self.picker = None
+        self.quiz_window = None
+        self.quiz_button = ctk.CTkButton(files, text="📝 Quiz", height=44, command=lambda: okul_quiz.quiz(self))
+        self.quiz_button.pack(side="left", padx=(8, 0))
+        self.summary_button = ctk.CTkButton(files, text="📋 Ders özeti", height=44,
+                                            command=lambda: okul_quiz.summary(self, _history + self.history))
+        self.summary_button.pack(side="left", padx=(8, 0))
         okul_kilit.autostart(app, True)
         okul_kilit.start(self)
         self.after(100, self.maximize)
@@ -281,6 +317,9 @@ class LessonWindow(ctk.CTkToplevel):
                     self.picker.destroy()
                 self.pdf_button.configure(state="disabled")
                 self.chrome_button.configure(state="disabled")
+                self.quiz_button.configure(state="disabled")
+                self.summary_button.configure(state="disabled")
+                okul_quiz.close_quiz(self)
                 okul_kilit.block_keys()
             if not self.asking:
                 self.attributes("-topmost", True)

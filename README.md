@@ -119,6 +119,8 @@ Yapay zekâya giden sohbet metinlerinde e-posta, IBAN, kart, cep telefonu ve 11 
 
 ## Okul modu
 
+Ders başlatırken **sınıf (1–12)** ve **zorluk (kolay, orta, zor)** dokunarak seçilir; cevaplar, quiz ve özet buna göre hazırlanır.
+
 Ana penceredeki **🏫 Ders** düğmesiyle klavyesiz kurulup başlatılır. Kurulumda iki telefonun günlük kodu doğrulanmadan hiçbir şey kaydedilmez. Kod ve süre dokunmatik sayı tuşlarıyla girilir.
 
 | Komut | Ne yapar |
