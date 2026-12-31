@@ -3,7 +3,7 @@
 import tkinter as tk
 
 _win = None
-COLORS = ("yellow", "cyan", "magenta", "lime", "white")
+GOLD = "#D4AF37"
 
 
 def show(app):
@@ -18,10 +18,16 @@ def show(app):
     width, height = win.winfo_screenwidth(), win.winfo_screenheight()
     canvas = tk.Canvas(win, bg="black", highlightthickness=0)
     canvas.pack(fill="both", expand=True)
-    items = [canvas.create_text((i * 7 % 5 + 1) * width / 6, i * height / 10, text="👑 PATRON 👑",
-                                fill=COLORS[i % 5], font=("Segoe UI", 44, "bold")) for i in range(14)]
-    canvas.create_text(width / 2, height - 30, text='Durdurmak için "dur" yaz, Esc\'ye bas ya da dokun',
-                       fill="gray", font=("Segoe UI", 16))
+    dots = [canvas.create_oval(0, 0, 4 + i % 4, 4 + i % 4, fill=GOLD if i % 3 else "#8C7222", outline="")
+            for i in range(40)]
+    for i, dot in enumerate(dots):
+        canvas.move(dot, (i * 61 % 100) * width / 100, (i * 137 % 1000) * height / 1000)
+    for y, text, font, color in ((0.30, "👑", ("Segoe UI Emoji", 90), GOLD),
+                                 (0.48, "P A T R O N", ("Georgia", 84, "bold"), "#F3D675"),
+                                 (0.60, "KARRIVAN’IN GELİŞTİRİCİSİ", ("Segoe UI", 20), GOLD),
+                                 (0.94, 'Kapatmak için dokun, Esc\'ye bas ya da "dur" yaz', ("Segoe UI", 14), "gray")):
+        canvas.create_text(width / 2, height * y, text=text, font=font, fill=color)
+    canvas.create_line(width * 0.35, height * 0.56, width * 0.65, height * 0.56, fill=GOLD, width=2)
     typed = []
 
     def key(e):
@@ -32,10 +38,10 @@ def show(app):
     def move():
         if not win.winfo_exists():
             return
-        for item in items:
-            canvas.move(item, 0, -3)
-            if canvas.coords(item)[1] < -40:
-                canvas.move(item, 0, 14 * height / 10)
+        for dot in dots:
+            canvas.move(dot, 0, -1)
+            if canvas.coords(dot)[3] < 0:
+                canvas.move(dot, 0, height)
         win.after(30, move)
 
     win.bind("<Key>", key)

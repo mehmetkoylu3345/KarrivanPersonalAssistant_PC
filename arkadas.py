@@ -64,33 +64,47 @@ class Pet(ctk.CTkToplevel):
             assert self.pet["tur"] in ART
         except (OSError, ValueError, KeyError, AssertionError):
             self.pet = {"tur": random.choice(list(ART)), "ad": ""}
-        self.geometry("520x620")
+        self.geometry("540x700")
+        self.configure(fg_color="#0F1117")
         self.attributes("-topmost", True)
-        self.art = ctk.CTkLabel(self, font=("Consolas", 18), justify="left")
-        self.art.pack(pady=8)
-        self.log = ctk.CTkTextbox(self, wrap="word", state="disabled")
-        self.log.pack(fill="both", expand=True, padx=10)
-        self.entry = ctk.CTkEntry(self)
-        self.entry.pack(fill="x", padx=10, pady=6)
+        top = ctk.CTkFrame(self, fg_color="transparent")
+        top.pack(fill="x", padx=16, pady=(14, 6))
+        self.header = ctk.CTkLabel(top, text="", font=ctk.CTkFont(size=22, weight="bold"), text_color="white")
+        self.header.pack(side="left")
+        ctk.CTkButton(top, text="↻ Değiştir", width=100, corner_radius=20, fg_color="#2A2F3D",
+                      command=self.another).pack(side="right")
+        card = ctk.CTkFrame(self, fg_color="#181C26", corner_radius=18)
+        card.pack(fill="x", padx=16)
+        self.art = ctk.CTkLabel(card, font=("Consolas", 17), justify="left", text_color="#8BE9C1")
+        self.art.pack(pady=12)
+        self.chat = ctk.CTkScrollableFrame(self, fg_color="transparent")
+        self.chat.pack(fill="both", expand=True, padx=8, pady=6)
+        bar = ctk.CTkFrame(self, fg_color="transparent")
+        bar.pack(fill="x", padx=16, pady=(0, 14))
+        self.entry = ctk.CTkEntry(bar, height=44, corner_radius=22, fg_color="#181C26", text_color="white",
+                                  border_width=0)
+        self.entry.pack(side="left", fill="x", expand=True, padx=(0, 8))
         self.entry.bind("<Return>", self.send)
-        row = ctk.CTkFrame(self, fg_color="transparent")
-        row.pack(pady=(0, 8))
-        ctk.CTkButton(row, text="Gönder", command=self.send).pack(side="left", padx=4)
-        ctk.CTkButton(row, text="Başka arkadaş", command=self.another).pack(side="left", padx=4)
+        ctk.CTkButton(bar, text="➤", width=52, height=44, corner_radius=22, command=self.send).pack(side="right")
         self.draw()
 
     def draw(self):
         name = self.pet["ad"]
         self.title(name or "Yeni arkadaş")
+        self.header.configure(text=name or "Yeni arkadaş")
         self.art.configure(text=ART[self.pet["tur"]].strip("\n"))
+        for w in self.chat.winfo_children():
+            w.destroy()
         self.say(f"Ben {name}, seni gördüğüme sevindim!" if name
                  else f"Ben bir {self.pet['tur']}! Adımı yazıp Enter'a bas.")
 
     def say(self, text):
-        self.log.configure(state="normal")
-        self.log.insert("end", text + "\n\n")
-        self.log.configure(state="disabled")
-        self.log.see("end")
+        mine = text.startswith("Sen: ")
+        prefix = "Sen: " if mine else f"{self.pet['ad']}: "
+        ctk.CTkLabel(self.chat, text=text.removeprefix(prefix), wraplength=360, justify="left", corner_radius=16,
+                     fg_color="#4F6BED" if mine else "#232836", text_color="white",
+                     font=ctk.CTkFont(size=15)).pack(anchor="e" if mine else "w", pady=4, padx=4, ipadx=8, ipady=6)
+        self.after(50, lambda: self.chat._parent_canvas.yview_moveto(1.0))
 
     def save(self):
         with open(self.path, "w", encoding="utf-8") as f:
