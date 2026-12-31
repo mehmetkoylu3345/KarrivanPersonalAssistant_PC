@@ -7,6 +7,8 @@ import threading
 
 import customtkinter as ctk
 
+import eslesme
+
 ART = {
  "aslan": r"""
     ,w8888w,
@@ -51,6 +53,14 @@ ART = {
 }
 
 _win = None
+STYLE = {
+    'aslan': ("gururlu ve koruyucu bir lider; tok ve özgüvenli konuşursun, ara sıra 'Grrr' dersin", 'Grrr! Kral geldi.'),
+    'tavşan': ('heyecanlı ve meraklı; kısa, hızlı cümleler kurar, çok soru sorarsın', 'Hop hop! Ne yapıyoruz, ne yapıyoruz?'),
+    'köpek': ("sadık ve coşkulu; her şeye sevinir, ara sıra 'Hav!' dersin", 'Hav! Seni çok bekledim!'),
+    'kedi': ("nazlı ve hafif iğneleyici ama sevimli; ara sıra 'Miyav' dersin", 'Miyav. Sonunda hatırladın beni.'),
+    'hamam böceği': ('her şeye dayanan, pratik ve kendisiyle dalga geçen bir esprili', 'Terlik yok değil mi? Güzel.'),
+    'goril': ('sakin ve bilge; ağır ağır, kısa ve düşündürücü konuşursun', 'Hmm. Hoş geldin. Otur, muz var.'),
+}
 
 
 class Pet(ctk.CTkToplevel):
@@ -95,7 +105,7 @@ class Pet(ctk.CTkToplevel):
         self.art.configure(text=ART[self.pet["tur"]].strip("\n"))
         for w in self.chat.winfo_children():
             w.destroy()
-        self.say(f"Ben {name}, seni gördüğüme sevindim!" if name
+        self.say(f"Ben {name}. {STYLE[self.pet['tur']][1]}" if name
                  else f"Ben bir {self.pet['tur']}! Adımı yazıp Enter'a bas.")
 
     def say(self, text):
@@ -133,7 +143,7 @@ class Pet(ctk.CTkToplevel):
         threading.Thread(target=self.answer, args=(text,), daemon=True).start()
 
     def answer(self, text):
-        system = (f"Sen {self.pet['ad']} adlı sevimli bir {self.pet['tur']} karakterisin. Türkçe, kısa, neşeli ve "
+        system = (f"Sen {self.pet['ad']} adlı sevimli bir {self.pet['tur']} karakterisin. Kişiliğin: {STYLE[self.pet['tur']][0]}. Türkçe, kısa ve "
                   "her yaşa uygun konuş. Yapay zekâ olduğunu sorana dürüstçe söyle.")
         try:
             msgs = [{"role": "system", "content": system}] + self.history[-6:] + [{"role": "user", "content": text}]
@@ -157,7 +167,7 @@ def show(app):
 
 
 def command(app, t):
-    if t.strip(" .!?") in ("senin arkadaşın yok mu", "arkadaşın yok mu"):
+    if eslesme.friend(t):
         app.on_main(lambda: show(app))
         return "Olmaz mı, işte geliyor!"
     return None

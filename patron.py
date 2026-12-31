@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """Easter egg: "dur" denene kadar akan PATRON yazıları (en fazla 1 dakika)."""
+import random
 import tkinter as tk
+
+import eslesme
 
 _win = None
 GOLD = "#D4AF37"
@@ -28,6 +31,14 @@ def show(app):
                                  (0.94, 'Kapatmak için dokun, Esc\'ye bas ya da "dur" yaz', ("Segoe UI", 14), "gray")):
         canvas.create_text(width / 2, height * y, text=text, font=font, fill=color)
     canvas.create_line(width * 0.35, height * 0.56, width * 0.65, height * 0.56, fill=GOLD, width=2)
+    mood, line = random.choice([
+        ('Babacan patron', 'Evladım, yoruldun mu? Bir çay iç.'),
+        ('Ciddi patron', 'Toplantı beş dakikaya. Geç kalma.'),
+        ('Havalı patron', 'Ben kod yazmam, efsane yazarım.'),
+        ('Esprili patron', 'Zam mı? O komutu henüz öğrenmedim.'),
+    ])
+    canvas.create_text(width / 2, height * 0.70, text=line, font=("Segoe UI", 28, "italic"), fill="white")
+    canvas.create_text(width / 2, height * 0.76, text="— " + mood, font=("Segoe UI", 16), fill=GOLD)
     typed = []
 
     def key(e):
@@ -52,7 +63,7 @@ def show(app):
 
 
 def command(app, t):
-    if t.strip(" .!?") == "bana geliştiricini söyle":
+    if eslesme.boss(t):
         app.on_main(lambda: show(app))
         return "Patron!"
     if t.strip(" .!?") == "dur" and _win is not None:
