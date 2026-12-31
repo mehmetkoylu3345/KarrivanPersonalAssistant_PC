@@ -8,6 +8,7 @@ import eposta
 import gizlilik
 import guvenlik
 import okul
+import modlar
 import ekran
 import settings_ui
 import os, sys, io, re, json, time, wave, queue, ctypes, datetime, threading, webbrowser, subprocess, traceback, html, socket, zipfile
@@ -449,6 +450,7 @@ class App(ctk.CTk):
         self.status.pack(side="left", padx=8, fill="x", expand=True)
         ctk.CTkButton(top, text="Ayarlar", width=70, command=self.open_settings).pack(side="right", padx=6, pady=6)
         ctk.CTkButton(top, text="🏫 Ders", width=80, command=lambda: okul.button(self)).pack(side="right", pady=6)
+        ctk.CTkButton(top, text="👥 Modlar", width=90, command=lambda: modlar.button(self)).pack(side="right", padx=6, pady=6)
 
         self.chat = ctk.CTkTextbox(self, wrap="word", state="disabled")
         self.chat.pack(fill="both", expand=True, padx=10, pady=4)
@@ -852,7 +854,7 @@ class App(ctk.CTk):
         t = tl(raw).strip().strip(".!?").strip()
         cfg = self.cfg
 
-        g = okul.command(self, t) or ekran.command(self, t) or guvenlik.command(self, t) or gizlilik.command(self, t)
+        g = okul.command(self, t) or ekran.command(self, t) or modlar.command(self, t) or guvenlik.command(self, t) or gizlilik.command(self, t)
         if g:
             return g
 

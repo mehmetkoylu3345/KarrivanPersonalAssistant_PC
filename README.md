@@ -144,6 +144,10 @@ Ana penceredeki **🏫 Ders** düğmesiyle klavyesiz kurulup başlatılır. Kuru
 
 Görüntü Groq'a gider ve maskelenemez. Gizlilik modu ya da yayın kalkanı açıkken çalışmaz. Cevaplar yanlış olabilir; kontrol et. İzin verilmeyen sınavlarda kullanma.
 
+## 👥 Modlar
+
+Ana penceredeki **👥 Modlar** düğmesi ya da `modlar` komutu: büyük yazı, görme desteği, esnaf, saha ustası, öğrenci, ofis, aile. Listeler yalnızca bu bilgisayarda tutulur. Ekran ve resim okuma yapay zekâya gider, maskelenemez ve yanlış okuyabilir.
+
 ## Telefondan yönetme
 
 1. Bilgisayar: Ayarlar → Telefon bağlantısı → izni aç, Kaydet, kodu not al.
