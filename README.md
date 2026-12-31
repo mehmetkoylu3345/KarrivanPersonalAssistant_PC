@@ -152,6 +152,10 @@ Ana penceredeki **👥 Modlar** düğmesi ya da `modlar` komutu: büyük yazı, 
 
 `telefondan Ayşe ara`, `Ayşe'yi ara` ya da `telefondan 05xx... ara`. Telefonda **🧰 Araçlar → 📞 PC'den arama** ekranında dinlemeyi aç.
 
+## Arkadaş
+
+“Senin arkadaşın yok mu” diye sor. Adını sen koyarsın. Sohbeti yapay zekâ servisine gider.
+
 ## Telefondan yönetme
 
 1. Bilgisayar: Ayarlar → Telefon bağlantısı → izni aç, Kaydet, kodu not al.
