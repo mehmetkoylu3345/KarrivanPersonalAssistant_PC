@@ -9,6 +9,7 @@ import gizlilik
 import guvenlik
 import okul
 import modlar
+import arama
 import ekran
 import settings_ui
 import os, sys, io, re, json, time, wave, queue, ctypes, datetime, threading, webbrowser, subprocess, traceback, html, socket, zipfile
@@ -854,7 +855,7 @@ class App(ctk.CTk):
         t = tl(raw).strip().strip(".!?").strip()
         cfg = self.cfg
 
-        g = okul.command(self, t) or ekran.command(self, t) or modlar.command(self, t) or guvenlik.command(self, t) or gizlilik.command(self, t)
+        g = okul.command(self, t) or ekran.command(self, t) or modlar.command(self, t) or arama.command(self, t) or guvenlik.command(self, t) or gizlilik.command(self, t)
         if g:
             return g
 

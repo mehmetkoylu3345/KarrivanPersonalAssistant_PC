@@ -148,6 +148,10 @@ Görüntü Groq'a gider ve maskelenemez. Gizlilik modu ya da yayın kalkanı aç
 
 Ana penceredeki **👥 Modlar** düğmesi ya da `modlar` komutu: büyük yazı, görme desteği, esnaf, saha ustası, öğrenci, ofis, aile. Listeler yalnızca bu bilgisayarda tutulur. Ekran ve resim okuma yapay zekâya gider, maskelenemez ve yanlış okuyabilir.
 
+## Bilgisayardan arama
+
+`telefondan Ayşe ara`, `Ayşe'yi ara` ya da `telefondan 05xx... ara`. Telefonda **🧰 Araçlar → 📞 PC'den arama** ekranında dinlemeyi aç.
+
 ## Telefondan yönetme
 
 1. Bilgisayar: Ayarlar → Telefon bağlantısı → izni aç, Kaydet, kodu not al.
