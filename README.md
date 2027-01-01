@@ -156,6 +156,8 @@ Ana penceredeki **👥 Modlar** düğmesi ya da `modlar` komutu: büyük yazı, 
 
 “Senin arkadaşın yok mu” diye sor. Adını sen koyarsın. Sohbeti yapay zekâ servisine gider.
 
+Arkadaşını bir kez çağırdıktan sonra **mesaj kutusunun üstünde** küçük haliyle durur ve yazışmalara tepki verir; dokununca sohbet açılır. `arkadaşını gizle` / `arkadaşını göster`.
+
 ## Telefondan yönetme
 
 1. Bilgisayar: Ayarlar → Telefon bağlantısı → izni aç, Kaydet, kodu not al.

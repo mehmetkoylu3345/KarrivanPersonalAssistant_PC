@@ -89,6 +89,95 @@ STYLE = {
 }
 
 
+def paint(c, tur, mood, t, k, ox, oy):
+    now = time.time()
+    m = mood if t < 2.4 else ""
+    dx, dy = 0.0, math.sin(now * 2.2) * 2
+    if m in ("mutlu", "sevgi"):
+        dy = -abs(math.sin(t * 7)) * 20
+    elif m == "üzgün":
+        dy = 10
+    elif m == "şaşkın":
+        dx = math.sin(t * 30) * 7
+    elif m == "düşünceli":
+        dx = math.sin(t * 3) * 10
+    blink = now % 3.5 < 0.14 or m == "sevgi"
+    wag = math.sin(now * (14 if m == "mutlu" else 3.3)) * 6
+    c.delete("all")
+    for kind, p, color, group in SHAPES[tur]:
+        pts = []
+        for i in range(0, len(p), 2):
+            x, y = p[i] + dx + (wag if group == 1 else 0), p[i + 1]
+            if group == 2 and blink:
+                y = p[1] + 5 + (y - p[1] - 5) * 0.15
+            pts += [x * k + ox, (y + dy) * k + oy]
+        if kind == "o":
+            c.create_oval(*pts, fill=color, outline="")
+        elif kind == "p":
+            c.create_polygon(*pts, fill=color, outline="")
+        else:
+            c.create_line(*pts, fill=color, width=5 * k if group == 1 or color == "#C77B3A" else 2.5 * k, capstyle="round")
+    sign = {"sevgi": "❤", "şaşkın": "!", "düşünceli": "…", "üzgün": "💧"}.get(m)
+    if sign:
+        c.create_text(186 * k + ox, (30 - t * 6) * k + oy, text=sign, fill="#FF6B81", font=("Segoe UI", int(22 * k), "bold"))
+
+
+def load(app):
+    try:
+        with open(os.path.join(app.data_dir, "arkadas.json"), encoding="utf-8") as f:
+            pet = json.load(f)
+        return pet if pet.get("tur") in SHAPES else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def _hidden(app):
+    return os.path.join(app.data_dir, "arkadas_gizli")
+
+
+class Buddy(ctk.CTkFrame):
+    """Mesaj kutusunun üstünde duran küçük yoldaş."""
+
+    def __init__(self, app, before):
+        super().__init__(app, fg_color="transparent")
+        self.app, self.before, self.mood, self.since, self.pet = app, before, "mutlu", time.time(), None
+        dark = ctk.get_appearance_mode() == "Dark"
+        self.canvas = tk.Canvas(self, width=110, height=104, highlightthickness=0, bg="#242424" if dark else "#ebebeb")
+        self.canvas.pack(side="left")
+        self.bubble = ctk.CTkLabel(self, text="", anchor="w")
+        self.bubble.pack(side="left", padx=8)
+        self.canvas.bind("<Button-1>", lambda e: show(app))
+        self.refresh()
+        self.animate()
+
+    def refresh(self):
+        pet = None if os.path.exists(_hidden(self.app)) else load(self.app)
+        if pet and not self.pet:
+            self.pack(fill="x", padx=10, before=self.before)
+            self.bubble.configure(text=pet["ad"] or "Bana bir ad ver")
+        elif not pet:
+            self.pack_forget()
+        self.pet = pet
+
+    def hear(self, who, text):
+        if not self.pet:
+            return
+        mood = "düşünceli" if who == "Sen" else mood_of(text)
+        self.mood, self.since = mood, time.time()
+        line = {"mutlu": "Güzel!", "üzgün": "Ah, canın sağ olsun.", "şaşkın": "Vay!", "sevgi": "❤",
+                "düşünceli": "Hmm…"}[mood]
+        self.bubble.configure(text=f"{self.pet['ad']}: {line}" if self.pet["ad"] else line)
+
+    def animate(self):
+        if not self.winfo_exists():
+            return
+        if int(time.time() * 20) % 20 == 0:
+            self.refresh()
+        if self.pet:
+            paint(self.canvas, self.pet["tur"], self.mood, time.time() - self.since, 0.46, 9, 6)
+        self.after(50, self.animate)
+
+
 class Pet(ctk.CTkToplevel):
     def __init__(self, app):
         super().__init__(app)
@@ -100,6 +189,8 @@ class Pet(ctk.CTkToplevel):
             assert self.pet["tur"] in ART
         except (OSError, ValueError, KeyError, AssertionError):
             self.pet = {"tur": random.choice(list(ART)), "ad": ""}
+            with open(self.path, "w", encoding="utf-8") as f:
+                json.dump(self.pet, f)
         self.geometry("540x700")
         self.configure(fg_color="#0F1117")
         self.attributes("-topmost", True)
@@ -151,38 +242,7 @@ class Pet(ctk.CTkToplevel):
     def animate(self):
         if not self.winfo_exists():
             return
-        now = time.time()
-        t = now - self.since
-        m = self.mood if t < 2.4 else ""
-        dx, dy = 0.0, math.sin(now * 2.2) * 2
-        if m in ("mutlu", "sevgi"):
-            dy = -abs(math.sin(t * 7)) * 20
-        elif m == "üzgün":
-            dy = 10
-        elif m == "şaşkın":
-            dx = math.sin(t * 30) * 7
-        elif m == "düşünceli":
-            dx = math.sin(t * 3) * 10
-        blink = now % 3.5 < 0.14 or m == "sevgi"
-        wag = math.sin(now * (14 if m == "mutlu" else 3.3)) * 6
-        c = self.art
-        c.delete("all")
-        for kind, p, color, group in SHAPES[self.pet["tur"]]:
-            pts = []
-            for i in range(0, len(p), 2):
-                x, y = p[i] + dx + (wag if group == 1 else 0), p[i + 1]
-                if group == 2 and blink:
-                    y = p[1] + 5 + (y - p[1] - 5) * 0.15
-                pts += [x * 1.25 + 25, (y + dy) * 1.25 + 24]
-            if kind == "o":
-                c.create_oval(*pts, fill=color, outline="")
-            elif kind == "p":
-                c.create_polygon(*pts, fill=color, outline="")
-            else:
-                c.create_line(*pts, fill=color, width=6 if group == 1 or color == "#C77B3A" else 3, capstyle="round")
-        sign = {"sevgi": "❤", "şaşkın": "!", "düşünceli": "…", "üzgün": "💧"}.get(m)
-        if sign:
-            c.create_text(258, 60 - t * 8, text=sign, fill="#FF6B81", font=("Segoe UI", 28, "bold"))
+        paint(self.art, self.pet["tur"], self.mood, time.time() - self.since, 1.25, 25, 24)
         self.after(40, self.animate)
 
     def save(self):
@@ -232,12 +292,17 @@ class Pet(ctk.CTkToplevel):
 
 def show(app):
     global _win
+    if os.path.exists(_hidden(app)):
+        os.remove(_hidden(app))
     if _win is None or not _win.winfo_exists():
         _win = Pet(app)
     _win.lift()
 
 
 def command(app, t):
+    if t.strip(" .!") == "arkadaşını gizle":
+        open(_hidden(app), "w").close()
+        return "Arkadaşın saklandı. “arkadaşını göster” dersen döner."
     if eslesme.friend(t):
         app.on_main(lambda: show(app))
         return "Olmaz mı, işte geliyor!"

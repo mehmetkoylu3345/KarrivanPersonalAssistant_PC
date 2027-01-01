@@ -460,6 +460,7 @@ class App(ctk.CTk):
 
         bar = ctk.CTkFrame(self)
         bar.pack(fill="x", padx=10, pady=4)
+        self.buddy = arkadas.Buddy(self, before=bar)
         self.entry = ctk.CTkEntry(bar, placeholder_text="Yaz ya da mikrofona bas...")
         self.entry.pack(side="left", fill="x", expand=True, padx=(8, 4), pady=8)
         self.entry.bind("<Return>", lambda e: self.send_text())
@@ -479,6 +480,8 @@ class App(ctk.CTk):
     def add_msg(self, who, text):
         def f():
             overlay.mirror(self, who, text)
+            if getattr(self, "buddy", None) and self.buddy.winfo_exists():
+                self.buddy.hear(who, text)
             self.chat.configure(state="normal")
             self.chat.insert("end", f"{who}: {text}\n\n")
             self.chat.configure(state="disabled")
